@@ -549,7 +549,12 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
 /* «Over tid» ligger utenfor .card__in med vilje: der ville kortets egen
    trapp (0,3,0) slått .rise.in (0,2,0), og blokken ville blitt avdekket
    før noen hadde scrollet ned til den. */
-.card__over{position:relative;z-index:1;margin-top:2px}
+/* 2 px sto her fordi blokka begynte med etiketten «Over tid», og den bar
+   avstanden selv — slik .card__kick{margin-bottom:9px} gjør i toppen.
+   Etiketten ble slettet, de 2 pikslene sto igjen, og den dempede noten
+   leste seg som en fjerde setning i avsnittet over i stedet for som den
+   egne blokka den fortsatt er kodet som. */
+.card__over{position:relative;z-index:1;margin-top:16px}
 .card__in>*{opacity:0;transform:translateY(14px);
       transition:opacity 520ms var(--ease-out),transform 520ms var(--ease-out)}
 .card.in .card__in>*{opacity:1;transform:none}
@@ -2162,7 +2167,11 @@ function showCurve(n){
 function applyStep(n){
   if(n===step) return;
   step = n;
-  if(n>=5) sporEn("graph_story_complete");        // E6
+  // E6. Sto på n>=5, og steg 5 er praktisk uoppnåelig — hendelsen ville
+  // rapportert nær null uansett hvor mange som faktisk leste kapitlet.
+  // Steg 4 ER historien ferdig: da er alle fire kurvene tegnet. Steg 5
+  // er invitasjonen, ikke fortellingen.
+  if(n>=4) sporEn("graph_story_complete");       // E6
 
   /* Flinger brukeren fra toppen til steg 8, ble showCurve(1..4) kalt i
      samme frame: fire samtidige 900 ms stroke-dashoffset-animasjoner på
@@ -2204,8 +2213,22 @@ function applyStep(n){
     r.classList.toggle("mute", id > synlige || !!(iso && iso!==id));
   });
 
-  // markør
-  marker.classList.toggle("on", n>=5);
+  /* Markøren og «Dra i linjen» sto på n>=5, og steg 5 fyrer 90 px før
+     grafen slutter å være festet. Regnestykket, målt: steg 5 treffer
+     observerbåndet ved scroll 3408, sticky løsner ved 3498. Altså fikk
+     hele drainteraksjonen — som kapitlet er bygget rundt, med akseperre,
+     haptikk og alt — en niendedel av et skjermbilde før grafen forsvant.
+     I praksis uoppnåelig.
+
+     Å gjøre siste steg høyere løser det ikke: vinduet er (X − 45) svh der
+     X er siste stegs høyde, så 50 svh vindu krever X=95, altså 317 px
+     lenger side. Å endre margin-top på .steps hjelper ikke i det hele
+     tatt — den flytter steg og løsnepunkt like mye og kanselleres ut.
+
+     Invitasjonen hører hjemme på steg 4, når den siste kurven tegnes.
+     Da får den 431 + 90 = 521 px festet tid, og steg 5s bildetekst
+     forsterker den for den som scroller rolig. */
+  marker.classList.toggle("on", n>=4);
   const stepEl = stepEls[n];
   const targetAge = stepEl && stepEl.dataset.age;
   if(targetAge) setAge(+targetAge, true);
@@ -2214,8 +2237,8 @@ function applyStep(n){
   $("gapfill").classList.toggle("on", n>=4 && !iso);
 
   // hint
-  $("hint").classList.toggle("on", n>=5);
-  document.querySelector(".cues").classList.toggle("begge", n>=5);
+  $("hint").classList.toggle("on", n>=4);
+  document.querySelector(".cues").classList.toggle("begge", n>=4);
 
   // ambient: fargen settes på det SKJULTE laget, så snus lagene
   const st = $("sticky");
