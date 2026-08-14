@@ -1,0 +1,3141 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0C">
+<title>Fitness Age — resultatet ditt er startstreken</title>
+<meta name="description" content="Fitness Age måler styrke, eksplosivitet og balanse, og gjør
+      resultatet til ett tall du kan følge over tid. Test igjen og se om treningen virker.">
+
+<link rel="canonical" href="https://alphatek.example/fitness-age">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alphatek">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:url" content="https://alphatek.example/fitness-age">
+<meta property="og:title" content="Fitness Age — resultatet ditt er startstreken">
+<meta property="og:description" content="Styrke, eksplosivitet og balanse — målt, ikke gjettet.">
+<meta property="og:image" content="https://alphatek.example/fitness-age/media/del.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fitness Age. Resultatet ditt er startstreken.">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="media/ikon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="media/ikon-180.png">
+<!-- Fontene startet først etter at CSSOM var bygget. Swappen relayouter
+     hele dokumentet (målt: 17 320 → 17 458 px), typisk akkurat idet
+     brukeren begynner å scrolle. Preload flytter dem til første runde. -->
+<link rel="preload" href="fonts/NimbusSanL-Lig.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/NimbusSanL-Reg.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* ═══════════════════════════════════════════════════════════
+   Alphatek — Fitness Age, sluttbrukerside
+   Prototype av kapittel 1–3. Mobil først.
+   ═══════════════════════════════════════════════════════════ */
+
+@font-face{font-family:"Nimbus Sans";src:url("fonts/NimbusSanL-Lig.woff2") format("woff2"),url("fonts/NimbusSanL-Lig.otf") format("opentype");font-weight:300;font-display:swap}
+@font-face{font-family:"Nimbus Sans";src:url("fonts/NimbusSanL-Reg.woff2") format("woff2"),url("fonts/NimbusSanL-Reg.otf") format("opentype");font-weight:400;font-display:swap}
+
+:root{
+  /* flater */
+  --bg:#0A0A0C; --surface-1:#141416; --surface-2:#19191B; --surface-3:#28282A;
+  /* tekst */
+  --text:#fff; --text-2:#E0E0E0; --text-muted:#A1A1A3; --text-faint:#7E7E80;
+  /* linjer */
+  --border:rgba(255,255,255,.10); --border-strong:rgba(255,255,255,.28);
+  /* merkevare — Fasett-profilen s. 28
+     oransje = merkevare/mål (--session)   mint = handling (--accent)
+     grønn/gul/rød er RESERVERT: Stop / Caution / Go! (s. 45) */
+  --brand:#F6B45E; --brand-dim:#B77B22;
+  --mint:#85FFB6;  --mint-dim:#2F7C53;
+  /* Serier — HVER av dem er et token fra Alphateks designsystem.
+     Forrige palett hadde to oppdiktede farger (#9085E9 fiolett og
+     #C93F86 magenta finnes ikke noe sted i systemet), og de to skjulte
+     en ekte feil: fiolett og blå kollapset til ΔE2000 1,2 for
+     protanopi — to identiske kurver i samme graf. Nå er verste par
+     8,8 og verste NABOpar 19,3.
+       --gray-09  ingen semantisk rolle, ledig
+       --gold-06  bronsestoppet i --grad-session
+       --purple-light  systemets eneste fiolett
+       --blue-10  ett trinn lysere enn coach-blå, som er den rollebundne
+     Grønn, gul og rød er fortsatt utelukket: de er success, warning og
+     danger. Gull-09 #F6B45E er --session og brukes som merkefarge, ikke
+     som serie — serien bruker gull-06. */
+  --s1:#C5C5C7;  /* muskelmasse     — gray-09: stål, den som bare ligger der */
+  --s2:#B77B22;  /* muskelstyrke    — gold-06: merkets bronse               */
+  --s3:#E4CCFF;  /* eksplosiv kraft — purple-light: lysest = mest dramatisk */
+  --s4:#4C8FF1;  /* balanse*        — blue-10: ro                          */
+  /* radier — designsystemet: «system is mostly sharp» */
+  --radius-sm:2px; --radius-md:4px; --radius-lg:12px; --radius-full:9999px;
+  /* bevegelse */
+  --dur-micro:180ms; --dur-base:300ms; --dur-draw:900ms; --dur-glide:620ms;
+  --ease-out:cubic-bezier(.22,.61,.36,1);
+  --ease-both:cubic-bezier(.4,0,.2,1);
+  /* ambient — settes per steg */
+  --ambient-a:#C5C5C7; --ambient-b:#C5C5C7;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+/* «proximity», ikke «mandatory»: de tre kortene i K4 er de eneste
+   snap-punktene på siden, og fingeren beholder styringen overalt
+   ellers. Settes på dokumentet fordi K4 ikke er en egen scroller —
+   en nestet scroller inni sidescrollen er verre på mobil. */
+html{-webkit-text-size-adjust:100%;scroll-snap-type:y proximity;
+     /* topplinja er fast: snap-punkter og scrollIntoView må stoppe under den */
+     scroll-padding-top:calc(62px + env(safe-area-inset-top))}
+/* 62 px er topplinjas egen høyde, men .top har padding-top:env(safe-area-inset-top)
+   i tillegg. På en iPhone med Dynamic Island er linja derfor opptil ~59 px høyere
+   enn tallet her, og alt scroll-snappen sikter på landet under den. env() faller
+   til 0 der det ikke finnes, så uttrykket er trygt overalt. */
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"Nimbus Sans","Helvetica Neue",Arial,system-ui,sans-serif;
+  font-weight:400; font-size:17px; line-height:1.45;
+  /* clip, ikke hidden: hidden på body propagerer til viewporten og gjør
+     den til en scrollport, og det er den konfigurasjonen iOS Safari har
+     flest snap-rariteter i. Målt scrollWidth = clientWidth på 320 og
+     375 px, også med begge paneler åpne — ingenting flyter over. */
+  -webkit-font-smoothing:antialiased; overflow-x:clip;
+}
+h1,h2,h3{margin:0;font-weight:300;letter-spacing:-.02em}
+p{margin:0}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:2px}
+
+.wrap{width:100%;max-width:560px;margin-inline:auto;padding-inline:24px}
+/* Mint, ikke gull. Oppdragsgivers valg 13. august: eyebrowen er det
+   første ordet på siden og skal være merkets sterkeste farge. */
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mint);font-weight:400}
+.muted{color:var(--text-muted)}
+.fine{font-size:13px;line-height:1.5;color:var(--text-muted)}
+
+/* ── inngangsanimasjon ───────────────────────────────────── */
+/* Uendelige animasjoner koster batteri også 15 000 px bak brukeren.
+   .pauset settes av en observer når elementet er ute av syne. */
+.pauset,.pauset *{animation-play-state:paused}
+
+.rise{opacity:0;transform:translateY(18px);transition:opacity 620ms var(--ease-out),transform 620ms var(--ease-out)}
+.rise.in{opacity:1;transform:none}
+
+/* Setningsvis avdekking. Spennene ligger INNE i et element som
+   allerede har .rise, så nødutgangen og den rolige versjonen dekker
+   dem uten ny kode. Brukt to steder: de fire ettordssetningene i
+   kapittel 2 og trikolonet i kapittel 5. Ikke som system — overalt
+   ellers blir det en tic som gjør lesingen tregere, ikke lettere. */
+/* To varianter, og forskjellen er ikke pynt.
+   .setn er `display:inline` og toner bare opacity. Inline-elementer kan
+   ikke transformeres, og det er nettopp poenget: en setning på femten ord
+   må kunne brytes over flere linjer. Et inline-block ville vært én
+   udelelig kloss som hoppet ned på egen linje.
+   .setn--drop er inline-block med et lite fall, og brukes bare på korte
+   fragmenter som får plass på én linje — «Kilo.», «Centimeter.» */
+.rise .setn{opacity:0;transition:opacity 420ms var(--ease-out)}
+.rise.in .setn{opacity:1;transition-delay:calc(var(--i) * 110ms)}
+.rise .setn--drop{display:inline-block;transform:translateY(6px);
+      transition:opacity 380ms var(--ease-out),transform 380ms var(--ease-out)}
+.rise.in .setn--drop{transform:none}
+.avdekket .setn{opacity:1;transform:none;transition-delay:0s}
+
+/* ═══ KAPITTEL 1 — HERO ═══════════════════════════════════ */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;
+      overflow:hidden;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.hero__media{position:absolute;inset:0;z-index:0}
+.hero__media img{width:100%;height:100%;object-fit:cover;object-position:52% 44%;
+      transform:scale(1.06);animation:ken 20s ease-in-out infinite alternate;will-change:transform;
+      filter:saturate(.94) contrast(1.12) brightness(1.14)}
+@keyframes ken{from{transform:scale(1.06) translate3d(0,0,0)}to{transform:scale(1.15) translate3d(-1.6%,-2%,0)}}
+.hero__scrim{position:absolute;inset:0;z-index:1;
+      background:linear-gradient(180deg,rgba(10,10,12,.62) 0%,rgba(10,10,12,0) 26%,rgba(10,10,12,.06) 46%,rgba(10,10,12,.80) 74%,#0A0A0C 97%)}
+.hero__glow{position:absolute;inset:0;z-index:1;pointer-events:none;
+      background:
+        radial-gradient(64% 34% at 88% 6%, rgba(255,255,255,.10), transparent 66%),
+        radial-gradient(92% 46% at 4% -6%, rgba(246,180,94,.30), transparent 64%)}
+.hero__inner{position:relative;z-index:2}
+.hero h1{font-size:clamp(38px,11.6vw,52px);line-height:1.06;margin:14px 0 18px}
+.hero .lede{font-size:17px;line-height:1.5;color:var(--text-2);max-width:31ch}
+.hero__logo{position:absolute;top:calc(20px + env(safe-area-inset-top));left:24px;z-index:2;width:104px;opacity:.9}
+.cue{margin-top:34px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-muted);letter-spacing:.02em}
+.cue svg{animation:bob 2.1s var(--ease-both) infinite}
+@keyframes bob{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(5px);opacity:1}}
+
+/* ═══ KAPITTEL 2 — ETT TALL ═══════════════════════════════ */
+.k2{padding:92px 0 104px;position:relative;overflow:hidden}
+/* --grad-fitness fra Alphateks designsystem. Hotspoten er skjøvet
+   over seksjonskanten så bare falloffen ligger bak teksten — ellers
+   havner hvit type på #85FFB6 og kontrasten ryker. */
+.k2__grad{position:absolute;inset:0;z-index:0;pointer-events:none;
+      background:radial-gradient(118% 50% at 14% -8%,
+        #85FFB6 0%, #2F7C53 26%, #0F2C1D 55%, #0A0A0C 85%);
+      /* mykner skjøten mot heroen over, så fargen kommer glidende
+         og ikke som en kant */
+      -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 78px);
+      mask-image:linear-gradient(180deg,transparent 0,#000 78px)}
+.k2__in{position:relative;z-index:1}
+.k2 h2{font-size:clamp(30px,8.6vw,38px);line-height:1.12;margin-bottom:8px}
+.k2 p+p{margin-top:18px}
+/* 34ch overalt. Uten dette står K2, K5 og K6 med ~60 tegn per linje på
+   laptop mens K3 og K4 står med 34 — samme side, to måleregimer. */
+.k2 p,.k5 .wrap p,.k6 .wrap p,.ticks li{max-width:34ch}
+
+/* resultatskjermen i ramme.
+   Skarpe hjørner: designsystemet er «mostly sharp», og dette er en
+   skjerm, ikke en telefon. --radius-sm er taket. */
+.device{margin:30px auto 32px;max-width:236px}
+.device__frame{position:relative;aspect-ratio:640/1138;border-radius:var(--radius-sm);overflow:hidden;
+      background:#0A0A0C;border:1px solid rgba(255,255,255,.18);
+      box-shadow:0 26px 54px -20px rgba(0,0,0,.92), 0 0 0 6px rgba(255,255,255,.04)}
+.device__frame video,.device__frame img{width:100%;height:100%;display:block;object-fit:cover}
+/* eget lag: rammen og den 54 px myke skyggen males én gang, bare
+   teksturen oppdateres på hver videoframe */
+.device__frame video{will-change:transform}
+.device figcaption{margin-top:13px;text-align:center;font-size:12.5px;line-height:1.45;color:var(--text-faint)}
+
+/* ═══ KAPITTEL 3 — GRAFEN ════════════════════════════════ */
+.k3-intro{padding:20px 0 44px}
+.k3-intro h2{font-size:clamp(31px,9vw,40px);line-height:1.1;margin-bottom:20px}
+.k3-intro p{color:var(--text-2);max-width:33ch}
+
+.scrolly{position:relative}
+/* padding-top klarerer den faste topplinja (56 px). Uten den lå
+   prikkeraden bak logoen på lave skjermer. Hele kolonnen er en
+   flexkolonne der prikkene og bildeteksten har margin-top:auto, så
+   ledig plass fordeles mellom dem — det er den plassen som forsvant. */
+.sticky{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;
+        padding-top:calc(60px + env(safe-area-inset-top));overflow:hidden}
+/* Fasett-profilen s. 66–67: ett stort, mykt lys som blør diagonalt inn fra
+   hjørnet over en mørk flate, og toner ut i grått mot motsatt side.
+   Der forteller fargen hvordan løftet gikk. Her forteller den hvilken
+   egenskap vi snakker om. Samme mekanikk, annen mening. */
+/* To lag som bytter på å være synlige. Forrige versjon deklarerte
+   `transition: background 760ms` — den starter aldri. --ambient er et
+   uregistrert custom property, så Chromium bytter den substituerte
+   gradienten diskret: fargen SNAPPET ved hvert av de åtte stegskiftene,
+   mens koden påsto en myk krysstoning. Nå settes den nye fargen på det
+   skjulte laget, og lagene krysstoner på opacity — som er komposittbart. */
+.sticky::before,.sticky::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:0;
+        background:
+          radial-gradient(72% 40% at 82% -4%, rgba(255,255,255,.09), transparent 68%),
+          radial-gradient(104% 52% at 2% -10%, var(--amb), transparent 66%);
+        transition:opacity 760ms var(--ease-both)}
+.sticky::before{--amb:var(--ambient-a)}
+.sticky::after{--amb:var(--ambient-b)}
+.sticky[data-lit="1"][data-lag="a"]::before{opacity:.30}
+.sticky[data-lit="1"][data-lag="b"]::after{opacity:.30}
+
+/* progresjonsprikker */
+.dots{display:flex;gap:7px;justify-content:center;padding:5px 0 11px;position:relative;z-index:2;margin-top:auto}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--surface-3);
+        transition:background var(--dur-micro),transform var(--dur-micro)}
+.dots i.on{background:var(--mint);transform:scale(1.15)}
+.dots i.done{background:var(--mint-dim)}
+
+/* selve grafen */
+.plot{position:relative;z-index:2;padding:0 12px;flex:0 0 auto}
+.plot svg{display:block;width:100%;height:auto;max-height:min(38vh,300px);max-height:min(38svh,300px);
+          touch-action:pan-y;overflow:visible;-webkit-tap-highlight-color:transparent}
+
+.grid line{stroke:rgba(255,255,255,.065);stroke-width:1}
+.axis text{fill:#7E7E80;font-size:11px;font-family:inherit;letter-spacing:.02em}
+.ylab{fill:#7E7E80;font-size:11px;font-family:inherit}
+
+.serie{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;
+       opacity:0;transition:opacity 520ms var(--ease-out)}
+.serie.on{opacity:1}
+.serie.dim{opacity:.34}
+.serie.ghost{opacity:.10}
+.serie--1{stroke:var(--s1)} .serie--2{stroke:var(--s2)}
+.serie--3{stroke:var(--s3)} .serie--4{stroke:var(--s4)}
+.serie.draw{stroke-dashoffset:var(--len);transition:none}
+.serie.drawn{stroke-dashoffset:0;transition:stroke-dashoffset var(--dur-draw) var(--ease-both),opacity 260ms var(--ease-out)}
+/* den første er den som introduserer grepet, og får litt lengre tid */
+.serie--1.drawn{transition-duration:1250ms,260ms}
+.tail{stroke-dasharray:5 5}
+.extrap{opacity:0;transition:opacity 520ms var(--ease-out)}
+.extrap.on{opacity:1}
+.extrap text{fill:#7E7E80}
+
+/* gap-flate mellom styrke og balanse */
+.gapfill{opacity:0;transition:opacity 620ms var(--ease-out)}
+.gapfill.on{opacity:1}
+
+/* navnelapp som flyr inn når kurven er ferdig */
+.tag{opacity:0;transform:translateX(-8px);
+     transition:opacity 380ms var(--ease-out),transform 380ms var(--ease-out)}
+.tag.in{opacity:1;transform:none}
+.tag text{font-family:inherit;font-size:12px;letter-spacing:.01em;
+          paint-order:stroke;stroke:#0A0A0C;stroke-width:3.5;stroke-linejoin:round}
+
+/* aldersmarkør */
+.marker{opacity:0;transition:opacity 380ms var(--ease-out)}
+.marker.on{opacity:1}
+.marker__line{stroke:var(--mint);stroke-width:1.25;stroke-dasharray:2 4;opacity:.85}
+.marker__hit{fill:transparent;touch-action:pan-y}
+.marker__knob{fill:var(--mint)}
+.marker__ring{fill:none;stroke:var(--mint);stroke-width:1.2;opacity:0;transform-origin:center}
+.marker.grab .marker__ring{animation:ping 620ms var(--ease-out)}
+@keyframes ping{0%{opacity:.8;transform:scale(.6)}100%{opacity:0;transform:scale(2.1)}}
+.mdot{stroke:#0A0A0C;stroke-width:2}
+.mdot--1{fill:var(--s1)} .mdot--2{fill:var(--s2)} .mdot--3{fill:var(--s3)} .mdot--4{fill:var(--s4)}
+.marker.grab .mdot{r:5.4}
+.mdot{transition:r var(--dur-micro) var(--ease-out)}
+
+/* avlesning — er samtidig grafens legende (fargenøkkel + navn) */
+/* 10 px, ikke 14: på 375 x 667 er den sticky kolonnen 657 px innvendig,
+   og med 44 px høye avlesningsrader gikk summen 3 px over. */
+.readout{position:relative;z-index:2;padding:10px 20px 0;flex:0 0 auto}
+.readout__age{display:flex;align-items:baseline;gap:9px;margin-bottom:6px}
+.readout__age b{font-weight:300;font-size:28px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.readout__age span{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--text-faint)}
+.rows{margin:0}
+/* 44 px høye, ikke 32: radene er trykkflater, og §10.5 setter gulvet.
+   Plassen er hentet fra bildetekstbåndet under, som hadde 12 px å gi. */
+.rows .r{display:flex;align-items:center;gap:9px;width:100%;padding:11px 8px;margin-left:-8px;
+  background:none;border:0;border-radius:var(--radius-sm);font:inherit;font-size:15px;color:var(--text-2);
+  text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:opacity 380ms,background var(--dur-micro)}
+.rows .r i{width:9px;height:9px;border-radius:2px;flex:none}
+.rows .r span{flex:1 1 auto;min-width:0}
+.rows .r b{font-weight:400;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.rows .r[data-s="1"] i{background:var(--s1)} .rows .r[data-s="2"] i{background:var(--s2)}
+.rows .r[data-s="3"] i{background:var(--s3)} .rows .r[data-s="4"] i{background:var(--s4)}
+.rows .r.mute{opacity:.26}
+.rows .r.flash{animation:rowflash 1500ms var(--ease-out)}
+@keyframes rowflash{0%{background:rgba(133,255,182,.02)}18%{background:rgba(133,255,182,.15)}100%{background:transparent}}
+.rows .r.iso{background:var(--surface-2)}
+.rows .r.iso span{color:#fff}
+/* Hintraden. To hint som kan stå samtidig: «dra» til venstre, «bla ned»
+   til høyre. Raden har samme høyde som det ene hintet hadde alene, så
+   den tette sticky-kolonnen er uendret. */
+.cues{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;
+      min-height:36px}
+.hint{margin:0;font-size:12.5px;color:var(--mint);display:flex;align-items:center;gap:7px;
+      opacity:0;transform:translateY(5px);transition:opacity 420ms,transform 420ms}
+.hint.on{opacity:1;transform:none}
+.hint svg{animation:swipe 2.4s var(--ease-both) infinite}
+@keyframes swipe{0%,100%{transform:translateX(-3px)}50%{transform:translateX(4px)}}
+
+/* «Bla ned» i grafkapitlet. I en sticky-sekvens flytter ikke innholdet
+   seg når man scroller — grafen står stille og bare bildeteksten
+   skifter — og da tror folk at siden har stoppet. Funnet på ekte telefon.
+   Vises etter opphold uten scroll eller berøring, forsvinner ved første
+   bevegelse. */
+/* Testet på telefon og var for svakt. Nå er det en pille med mint kant
+   og mint tekst, 14 px, med et pust som gjør at øyet finner den — men
+   den er fortsatt ikke like sterk som «Dra i linjen», som er den
+   handlingen kapitlet egentlig tilbyr. Står den alene (steg 1–4),
+   sentreres den i raden; står begge, går de hver sin vei. */
+.videre{margin:0;font-size:14px;color:var(--mint);display:flex;align-items:center;gap:8px;
+      padding:7px 13px;border:1px solid var(--mint-dim);border-radius:var(--radius-full);
+      background:rgba(133,255,182,.09);white-space:nowrap;
+      opacity:0;transform:translateY(6px);
+      transition:opacity 420ms var(--ease-out),transform 420ms var(--ease-out)}
+.videre.on{opacity:1;transform:none;animation:pust 2.6s var(--ease-both) infinite 600ms}
+.videre svg{animation:bob 1.5s var(--ease-both) infinite}
+@keyframes pust{0%,100%{box-shadow:0 0 0 0 rgba(133,255,182,0)}
+                50%{box-shadow:0 0 0 5px rgba(133,255,182,.10)}}
+/* alene i raden: midtstilt, så den ikke ser ut som en fotnote */
+.cues:not(.begge){justify-content:center}
+
+/* bildetekstbånd */
+.caption{position:relative;z-index:2;margin-top:auto;padding:0 24px calc(26px + env(safe-area-inset-bottom));
+         min-height:104px;display:flex;align-items:flex-end}
+.caption__in{opacity:0;transform:translateY(10px);transition:opacity 380ms var(--ease-out),transform 380ms var(--ease-out)}
+.caption__in.in{opacity:1;transform:none}
+.caption strong{display:block;font-weight:400;font-size:20px;line-height:1.25;letter-spacing:-.01em;margin-bottom:5px}
+.caption span{font-size:15.5px;line-height:1.45;color:var(--text-muted);display:block;max-width:34ch}
+.caption b{font-weight:400;color:var(--text-2)}
+
+/* stegene som scroller forbi.
+   pointer-events:none er ikke pynt — det er en feilretting. .sticky
+   lager en egen stackingkontekst, så z-index:2 på plottet kommer aldri
+   ut av den, og de åtte tomme stegdivene lå OVER grafen. Draging og
+   legendeknappene var døde på touch; bare tastatur nådde fram.
+   I rolig versjon er stegteksten synlig og skal kunne markeres. */
+/* -100svh la stegene nøyaktig oppå den sticky flaten. Konsekvensen var
+   at steg 1 traff midtbåndet i observeren mens grafen fortsatt var på vei
+   inn — første kurve ble tegnet før man hadde fått øye på grafen.
+   -52svh gir den et halvt skjermbilde på å komme til ro først. */
+.steps{position:relative;margin-top:-52vh;margin-top:-52svh;pointer-events:none}
+.rolig .steps{pointer-events:auto}
+.step{height:88vh;height:88svh}
+.step:last-child{height:104vh;height:104svh}
+.step__sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Under 700 px skjermhøyde er den sticky kolonnen presset: 56 px
+   topplinje + 44 px avlesningsrader + bildetekstbånd går ikke opp mot
+   667 px. Da gir grafen og båndet litt. Målt, ikke gjettet. */
+@media (max-height:700px){
+  .plot svg{max-height:min(33vh,300px);max-height:min(33svh,300px)}
+  .caption{min-height:84px}
+}
+
+/* ═══ ETTER GRAFEN ═══════════════════════════════════════ */
+.after{padding:8px 0 72px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.tools button{min-height:44px;padding:11px 17px;background:transparent;border:1px solid var(--border);
+              border-radius:var(--radius-sm);color:var(--text-2);font:inherit;font-size:14px;cursor:pointer;
+              transition:border-color var(--dur-micro),background var(--dur-micro),color var(--dur-micro)}
+.tools button:hover,.tools button[aria-expanded="true"]{border-color:var(--border-strong);background:var(--surface-2);color:#fff}
+
+.panelbox{margin-top:20px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-1);
+          padding:20px;display:none}
+.panelbox.open{display:block;animation:unfold 420ms var(--ease-out)}
+@keyframes unfold{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.panelbox h3{font-size:17px;font-weight:400;letter-spacing:0;margin:20px 0 6px}
+.panelbox h3:first-child{margin-top:0}
+.panelbox p{font-size:14.5px;line-height:1.55;color:var(--text-muted)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-size:13px;color:var(--text-muted);padding-bottom:10px}
+th,td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--border)}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--text-faint);font-weight:400;font-size:11.5px;letter-spacing:.03em}
+tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
+.tblkey{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:baseline}
+
+.handoff{margin-top:56px;padding:26px 22px;border:1px solid var(--border);border-radius:14px;
+         background:linear-gradient(160deg,rgba(133,255,182,.07),rgba(10,10,12,0) 62%)}
+.handoff .eyebrow{margin-bottom:10px}
+.handoff h3{font-size:23px;font-weight:300;line-height:1.2;margin-bottom:12px}
+.handoff p{font-size:14.5px;color:var(--text-muted)}
+.handoff ol{margin:14px 0 0;padding-left:19px;font-size:14.5px;color:var(--text-muted);line-height:1.65}
+.handoff ol li+li{margin-top:7px}
+
+/* ═══ TOPPLINJE ═══════════════════════════════════════════
+   §9.1 sa «ingen header». Den regelen er opphevet av oppdragsgiver
+   13. august: logoen skal være synlig hele veien, og språkvelgeren
+   må være nåbar uansett hvor i historien man er. Den er fortsatt
+   ikke navigasjon — det er merke, språk og fremdrift, ikke lenker
+   inn i siden. Bakgrunnen er gjennomsiktig over heroen og blir tett
+   først når man har begynt å scrolle. */
+.top{position:fixed;top:0;left:0;right:0;z-index:40;
+     padding-top:env(safe-area-inset-top);
+     transform:translateZ(0)}
+.top::before{content:"";position:absolute;inset:0;z-index:0;opacity:0;
+     background:linear-gradient(180deg,rgba(10,10,12,.94),rgba(10,10,12,.78) 70%,rgba(10,10,12,0));
+     transition:opacity var(--dur-base) var(--ease-out)}
+.top[data-fest="1"]::before{opacity:1}
+.top__in{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;
+     gap:12px;height:56px;width:100%;max-width:560px;margin-inline:auto;padding-inline:20px}
+.top__logo{display:block;width:112px;flex:none;color:#fff}
+.top__logo svg{display:block;width:100%;height:auto;fill:currentColor}
+
+/* språkvelger: begge språk synlige, ikke en knapp som gjetter
+   hvilken vei du vil. Flaggene er tegnet, ikke emoji — emoji-flagg
+   tegnes ikke i det hele tatt på Windows. */
+.lang{display:flex;align-items:center;gap:2px;padding:3px;flex:none;
+     background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:var(--radius-sm)}
+.lang button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 9px;
+     background:none;border:0;border-radius:2px;color:var(--text-muted);font:inherit;font-size:13px;
+     letter-spacing:.04em;cursor:pointer;-webkit-tap-highlight-color:transparent;
+     transition:background var(--dur-micro),color var(--dur-micro)}
+.lang button[aria-pressed="true"]{background:rgba(255,255,255,.12);color:#fff}
+.lang svg{display:block;width:20px;height:15px;border-radius:1px;flex:none}
+.lang__navn{display:none}
+
+/* ═══ SCROLLINDIKATOR ═════════════════════════════════════
+   En 2 px hårstrek langs underkanten av topplinja: hvor langt du
+   er kommet i historien, ikke hvor du kan gå. */
+.prog{position:absolute;bottom:0;left:0;right:0;height:2px;z-index:2;pointer-events:none;
+      background:linear-gradient(90deg,var(--mint-dim),var(--mint));
+      transform:scaleX(0);transform-origin:0 50%;opacity:.9;will-change:transform}
+
+/* ═══ NORSK-MERKET ════════════════════════════════════════
+   Vises bare i den norske versjonen: [data-bare="no"] skjules når
+   siden står på engelsk. Alphatek er et norsk selskap, og for en
+   norsk medlemsmasse er det et poeng verdt å si én gang per flate,
+   ikke tre. */
+.norsk{display:inline-flex;align-items:center;gap:8px;margin-top:20px;padding:6px 11px 6px 7px;
+       border:1px solid var(--border);border-radius:var(--radius-full);
+       font-size:12.5px;letter-spacing:.01em;color:var(--text-muted);background:rgba(255,255,255,.04)}
+.norsk svg{display:block;width:17px;height:13px;border-radius:1px;flex:none}
+html[lang="en"] [data-bare="no"]{display:none !important}
+html[lang="nb"] [data-bare="en"]{display:none !important}
+
+/* ═══ SOSIALT ═════════════════════════════════════════════ */
+.sosialt{display:flex;gap:10px;margin:18px 0 4px}
+.sosialt a{display:grid;place-items:center;width:48px;height:48px;color:var(--text-muted);
+       border:1px solid var(--border);border-radius:var(--radius-sm);
+       transition:color var(--dur-micro),border-color var(--dur-micro),background var(--dur-micro)}
+.sosialt a:hover{color:#fff;border-color:var(--border-strong);background:var(--surface-2)}
+.sosialt svg{display:block;width:21px;height:21px;fill:currentColor}
+.foot__logo{display:block;width:132px;color:#fff;margin-bottom:20px}
+.foot__logo svg{display:block;width:100%;height:auto;fill:currentColor}
+
+/* ═══ ETTER GRAFEN — LØFTET ══════════════════════════════
+   Grafen slutter med fire fallende kurver og et forbehold. Uten noe
+   etter seg er inntrykket «alt blir verre». Denne blokka er samme
+   forbehold lest forover: et gjennomsnitt er ikke en fasit for deg.
+   Etterlyst av oppdragsgiver 13. august. Merk hva den IKKE sier: ikke
+   at trening opphever aldring, ikke noe om fallrisiko, ikke noe om
+   biologisk alder. Bare det metodedelen alt slår fast — at alle fire
+   egenskapene kan trenes. */
+.loft{padding:34px 0 8px;margin-top:30px;border-top:1px solid var(--mint-dim)}
+.loft__h{font-size:clamp(21px,6vw,24px);line-height:1.24;font-weight:400;letter-spacing:-.01em;
+      margin-bottom:12px}
+.loft__p{font-size:16.5px;line-height:1.45;color:var(--text-2);max-width:34ch}
+
+/* ═══ KAPITTEL 4 — TRE EGENSKAPER ════════════════════════ */
+.k4{padding:78px 0 0}
+.k4 h2{font-size:clamp(30px,8.6vw,38px);line-height:1.12}
+.k4__head p{margin-top:15px}
+.cards{margin-top:26px}
+
+/* Snap er «proximity», ikke «mandatory»: fingeren skal aldri
+   miste styringen (§7.1.6). Kortene er de eneste snap-punktene
+   på siden, så resten av dokumentet scroller helt vanlig. */
+/* --c er kurvefargen, --ct den samme fargen som tekst. Med den nye
+   paletten er de like for alle fire — hver seriefarge klarer 4,5:1
+   mot flaten og duger som bokstav. Variabelen står igjen fordi den
+   dagen en serie får en mørkere farge, er dette stedet å skille dem. */
+.card{--ct:var(--c);position:relative;min-height:88vh;min-height:88svh;display:flex;flex-direction:column;justify-content:center;
+      padding:30px 0 34px;scroll-snap-align:center;overflow:hidden}
+.card+.card{border-top:1px solid var(--border)}
+/* lysvask i kortets egen seriefarge — samme mekanikk som i grafen,
+   så fargen betyr det samme her som der: én egenskap */
+.card__lite{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;
+      background:radial-gradient(96% 44% at 6% 0%, var(--c), transparent 66%),
+                 radial-gradient(62% 30% at 92% 4%, rgba(255,255,255,.055), transparent 70%);
+      transition:opacity 900ms var(--ease-both)}
+.card.in .card__lite{opacity:.20}
+
+.card__media{position:relative;z-index:1;margin:0 0 22px;height:min(25vh,208px);height:min(25svh,208px);overflow:hidden;
+      border-top:2px solid var(--c)}
+.card__media img{width:100%;height:100%;object-fit:cover;display:block;
+      filter:saturate(.96) contrast(1.08) brightness(1.06);
+      transform:scale(1.08);transition:transform 1400ms var(--ease-out)}
+.card.in .card__media img{transform:scale(1)}
+.card__media::after{content:"";position:absolute;inset:0;
+      background:linear-gradient(180deg,rgba(10,10,12,.34),rgba(10,10,12,0) 42%,rgba(10,10,12,.72))}
+
+.card__in{position:relative;z-index:1}
+/* «Over tid» ligger utenfor .card__in med vilje: der ville kortets egen
+   trapp (0,3,0) slått .rise.in (0,2,0), og blokken ville blitt avdekket
+   før noen hadde scrollet ned til den. */
+.card__over{position:relative;z-index:1;margin-top:2px}
+.card__in>*{opacity:0;transform:translateY(14px);
+      transition:opacity 520ms var(--ease-out),transform 520ms var(--ease-out)}
+.card.in .card__in>*{opacity:1;transform:none}
+/* spørsmålet først, forklaringen 80 ms etter, «over tid» sist — §7.3 */
+.card.in .card__in>:nth-child(1){transition-delay:0ms}
+.card.in .card__in>:nth-child(2){transition-delay:80ms}
+.card.in .card__in>:nth-child(3){transition-delay:160ms}
+.card.in .card__in>:nth-child(4){transition-delay:240ms}
+.card.in .card__in>:nth-child(5){transition-delay:320ms}
+.card.in .card__in>:nth-child(6){transition-delay:360ms}
+.card__kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ct);margin-bottom:9px}
+.card h3{font-size:22px;line-height:1.18;font-weight:400;letter-spacing:-.01em;margin-bottom:12px}
+.card__p{color:var(--text-2);max-width:34ch}
+.card__ey{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ct);
+      margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.card__ey::after{content:"";flex:1 1 auto;height:1px;background:linear-gradient(90deg,var(--ct),transparent);opacity:.4}
+.card__tid{font-size:15.5px;line-height:1.5;color:var(--text-muted);max-width:34ch}
+
+/* kurveutsnitt fra hovedgrafen — samme data, samme farge */
+.mini{margin:20px 0 22px;padding:13px 13px 11px;border:1px solid var(--border);
+      border-radius:var(--radius-sm);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012))}
+.mini svg{display:block;width:100%;height:auto;overflow:visible}
+.mini .mline{fill:none;stroke-width:2.2;stroke-linecap:round}
+.mini .mline--main{stroke:var(--c)}
+.mini .mline--ghost{stroke:var(--cg,var(--text-faint));opacity:.5}
+.mini .mtail{stroke-dasharray:4 4}
+.mini .mdraw{transition:stroke-dashoffset 620ms var(--ease-both)}
+.mini .mdot{stroke:#0A0A0C;stroke-width:1.8;transition:cy 420ms var(--ease-out),cx 420ms var(--ease-out)}
+.mini .mdot--main{fill:var(--c)} .mini .mdot--ghost{fill:var(--cg,var(--text-faint));opacity:.75}
+.mini .mrule{stroke:rgba(255,255,255,.16);stroke-width:1;stroke-dasharray:2 3;
+      transition:transform 420ms var(--ease-out)}
+.mini .mgrid{stroke:rgba(255,255,255,.06);stroke-width:1}
+.mini .max{fill:#7E7E80;font-size:10px;font-family:inherit;letter-spacing:.04em}
+.mini__chips{display:flex;gap:8px;margin-top:11px}
+.mini__chips button{flex:1 1 0;min-height:44px;padding:0 6px;background:transparent;
+      border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-muted);
+      font:inherit;font-size:14px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+      transition:border-color var(--dur-micro),color var(--dur-micro),background var(--dur-micro)}
+.mini__chips button[aria-pressed="true"]{border-color:var(--c);color:#fff;background:rgba(255,255,255,.05)}
+.mini__rows{margin-top:11px}
+.mini__row{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text-2);padding:2px 0}
+.mini__row i{width:8px;height:8px;border-radius:2px;flex:none;background:var(--c)}
+.mini__row--ghost{color:var(--text-muted)}
+.mini__row--ghost i{background:var(--cg,var(--text-faint));opacity:.75}
+.mini__row span{flex:1 1 auto;min-width:0}
+.mini__row b{font-weight:400;color:#fff;font-variant-numeric:tabular-nums}
+.mini__row--ghost b{color:var(--text-muted)}
+.mini__note{margin-top:9px;font-size:13px;line-height:1.45;color:var(--text-faint);letter-spacing:.01em}
+
+.k4__bind{margin:6px auto 0;padding-top:34px;padding-bottom:82px;font-size:22px;line-height:1.3;
+      color:var(--text);border-top:1px solid var(--border)}
+
+/* ═══ KAPITTEL 5 — SYNLIG FREMGANG ═══════════════════════ */
+.k5{padding:8px 0 88px}
+.k5 h2{font-size:clamp(29px,8.4vw,37px);line-height:1.14;margin-bottom:22px}
+/* Bildebåndene ligger utenfor .wrap og er full bredde i seg selv.
+   Negative marginer her ga 24 px horisontal scroll — §9.1 tåler ikke det. */
+.k5 .band{margin:0 0 24px;height:min(26vh,224px);height:min(26svh,224px);overflow:hidden;position:relative}
+.k5 .band img{width:100%;height:100%;object-fit:cover;object-position:50% 24%;display:block;
+      filter:saturate(.96) contrast(1.06)}
+.k5 .band::after{content:"";position:absolute;inset:0;
+      background:linear-gradient(180deg,rgba(10,10,12,.5),rgba(10,10,12,0) 40%,rgba(10,10,12,.62))}
+.k5 p+p{margin-top:17px}
+.lead{font-size:19px;line-height:1.4;color:#fff}
+
+/* «slik det føles» mot «slik det måles» — poenget i seksjonen,
+   vist i stedet for påstått. Ingen tall: dette er en illustrasjon. */
+/* Merket, ikke setningen. «Eksempel. Tallet er ikke ditt.» ble strøket
+   13. august fordi den var tung. Men tallet 50 → 45 står fortsatt uten
+   noe som sier at det ikke er leserens eget, og kapittel 2 merker sitt
+   eksempel — så leseren har lært at eksempler blir merket. Dette er det
+   minste som gjenoppretter sperren: ett ord, samme grep som
+   «Illustrasjon, ikke måledata» i kapittel 5.
+   Vil du bort med det, er det denne ene <span class="merke"> i K7. */
+.merke{display:inline-block;margin-right:9px;padding:2px 8px;border-radius:var(--radius-full);
+      border:1px solid var(--mint-dim);color:var(--mint);
+      font-size:11px;letter-spacing:.09em;text-transform:uppercase;vertical-align:1px}
+.vidpaus{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;margin-top:10px;
+      background:transparent;border:1px solid var(--border);border-radius:var(--radius-sm);
+      color:var(--text-muted);font:inherit;font-size:14px;cursor:pointer;
+      -webkit-tap-highlight-color:transparent;
+      transition:border-color var(--dur-micro),color var(--dur-micro)}
+.vidpaus:hover,.vidpaus:focus-visible{border-color:var(--border-strong);color:var(--text)}
+.vidpaus [data-nar="på"]{display:none}
+.vidpaus[aria-pressed="true"] [data-nar="av"]{display:none}
+.vidpaus[aria-pressed="true"] [data-nar="på"]{display:inline}
+/* Det eneste som ble beholdt av Alphatek-runden 13. august: fylt sirkel
+   for testen som er tatt, omriss for den som ikke er. Deres skala gjør
+   samme skille, og det er en betydningsforskjell — to like prikker sa
+   ikke hvilken av dem som har skjedd. Resten av grafspråket ble
+   reversert, se §6.6. */
+
+/* punktlister med stagger — 40 ms, §7.0 */
+.ticks{list-style:none;margin:24px 0 0;padding:0}
+.ticks li{display:flex;gap:11px;align-items:flex-start;padding:8px 0;font-size:16.5px;line-height:1.42;
+      color:var(--text-2);opacity:0;transform:translateY(10px);
+      transition:opacity 460ms var(--ease-out),transform 460ms var(--ease-out)}
+/* 80 ms, ikke 40: med tre punkter i stedet for fem er 3 x 80 = 240 ms
+   mot 460 ms overgang, og staggeren blir faktisk synlig. §7.0 sa 40 ms
+   for fem punkter — dette er en spesifikasjonsendring, notert som min. */
+.ticks.in li{opacity:1;transform:none;transition-delay:calc(var(--i) * 80ms)}
+.ticks svg{flex:none;margin-top:5px}
+.ticks--mint svg{color:var(--mint)}
+.ticks--brand svg{color:var(--brand)}
+
+/* ═══ K6a — VENDEPUNKTET ═════════════════════════════════
+   Teksten står nå i en frostet glassplate over et bilde. Glasset er
+   bygget for å tåle at bildet under er både lyst og mørkt: en mørk
+   grunnfarge FØRST, deretter blur. Uten grunnfargen ville hvit tekst
+   på et lyst parti bli uleselig, og backdrop-filter alene garanterer
+   ingen kontrast. @supports gir en tettere plate der blur mangler. */
+.turn{min-height:100vh;min-height:100svh;display:flex;align-items:center;position:relative;overflow:hidden;
+      padding:64px 0}
+.bakbilde{position:absolute;inset:0;z-index:0;pointer-events:none}
+.bakbilde img{width:100%;height:100%;object-fit:cover;display:block;
+      filter:saturate(.95) brightness(1.06)}
+/* Lettere scrim enn ellers på siden: glassplaten gir teksten sin egen
+   kontrast, så bildet får lov til å være et bilde. Toppen og bunnen
+   holdes mørke slik at seksjonen fortsatt smelter inn i flaten over
+   og under. */
+.bakbilde::after{content:"";position:absolute;inset:0;
+      background:linear-gradient(180deg,rgba(10,10,12,.62),rgba(10,10,12,.12) 42%,rgba(10,10,12,.82))}
+.turn::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+      background:radial-gradient(80% 40% at 12% 108%, rgba(133,255,182,.14), transparent 70%)}
+
+.glass{position:relative;z-index:2;padding:34px 26px;border-radius:var(--radius-lg);
+      background:rgba(10,10,12,.55);border:1px solid rgba(255,255,255,.14);
+      box-shadow:0 24px 60px -30px rgba(0,0,0,.9)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass{background:rgba(10,10,12,.34);
+         -webkit-backdrop-filter:blur(16px) saturate(1.15);
+         backdrop-filter:blur(16px) saturate(1.15)}
+}
+.turn__l{position:relative;font-size:clamp(25px,7.2vw,32px);line-height:1.22;font-weight:300;
+      letter-spacing:-.015em;max-width:22ch}
+.turn__l+.turn__l{margin-top:22px}
+.turn__l--mint{color:var(--mint)}
+
+/* ═══ K6b — RETEST ═══════════════════════════════════════ */
+.k6{padding:78px 0 90px}
+.k6 h2{font-size:clamp(30px,8.6vw,38px);line-height:1.12;margin-bottom:22px}
+.k6 .band{margin:0 0 26px;height:min(24vh,206px);height:min(24svh,206px);overflow:hidden;position:relative}
+/* Behandlingen var stilt inn for et lyst telefonbilde. Dette er varmt og
+   moderat lyssatt — mørkes det ned like mye, forsvinner ansiktene. */
+.k6 .band img{width:100%;height:100%;object-fit:cover;object-position:48% 45%;display:block;
+      filter:saturate(.96) contrast(1.03) brightness(.94)}
+.k6 .band::after{content:"";position:absolute;inset:0;
+      background:linear-gradient(180deg,rgba(10,10,12,.30),rgba(10,10,12,0) 38%,rgba(10,10,12,.72))}
+/* Under bildet, ikke over det. Med telefonbildet lå teksten over en mørk
+   flate; nå ville den ligget over to ansikter og en tommel opp, som er
+   det bildet handler om. 24 px innmarg gjør at den flukter med brødteksten. */
+.k6 .band figcaption{position:static;padding:10px 24px 0;font-size:13px;line-height:1.45;
+      color:var(--text-muted)}
+.k6 .band{height:auto}
+.k6 .band img{height:min(24vh,206px);height:min(24svh,206px)}
+.k6 .band::after{height:min(24vh,206px);height:min(24svh,206px)}
+.core{font-size:22px;line-height:1.3;color:#fff;padding-left:15px;border-left:2px solid var(--mint);
+      margin-bottom:6px}
+.k6 .fine{margin-top:26px}
+
+/* ═══ KAPITTEL 7 — AVSLUTNING ════════════════════════════ */
+.end{position:relative}
+.end__screen{min-height:60vh;min-height:60svh;display:flex;align-items:center;padding:24px 0}
+.end__screen p,.end__screen h2{font-weight:300;letter-spacing:-.02em}
+.end__1{flex-direction:column;align-items:flex-start;justify-content:center;gap:40px}
+.end__1 h2{font-size:clamp(38px,11.6vw,52px);line-height:1.06}
+
+/* Tallet som ruller ned. Linja over sier «blir du yngre»; dette viser det
+   i stedet for å påstå det. To sperrer mot at det leses feil: ingenting her
+   regnes ut fra brukerens data.
+
+   MERK — denne kommentaren sa tidligere at bildeteksten merker tallet som
+   eksempel, «samme formulering som telefonrammen i kapittel 2». Det er
+   ikke sant lenger. Setningen «Eksempel. Tallet er ikke ditt.» ble fjernet
+   13. august på beskjed. Kapittel 2 har fortsatt sin merking, kapittel 7
+   har ingen. Det er en åpen avgjørelse, ikke en forglemmelse — se punkt 1
+   i PUBLISERING.md. En kommentar som påstår at en sperre finnes er verre
+   enn ingen kommentar, så den står rettet her til noen har bestemt. §15.4 forbyr
+   å BEREGNE en ny Fitness Age på siden; dette er en illustrasjon med to
+   faste tall. At avstanden mellom dem er fem år er et valg som må
+   godkjennes, se prototypenotatet. */
+.yngre{margin:0}
+.yngre__tall{display:flex;align-items:baseline;gap:11px;color:var(--text);
+      transition:color 520ms var(--ease-out)}
+.yngre__tall b{font-weight:300;font-size:clamp(66px,19vw,96px);line-height:.95;letter-spacing:-.03em;
+      font-variant-numeric:tabular-nums;display:inline-block}
+.yngre__tall span{font-size:14px;letter-spacing:.13em;text-transform:uppercase;color:var(--text-faint);
+      transition:color 520ms var(--ease-out)}
+/* Én prikk per test. De tennes i takt med at tallet tikker ned, så
+   det er tre hendelser som vises, ikke ett fall: hver test flyttet
+   tallet litt. Uten prikkene kunne 50 → 45 leses som «trening gir deg
+   fem år», som er en påstand ingen har dekning for. */
+.yngre__tester{display:flex;gap:7px;margin-top:14px}
+.yngre__tester i{width:7px;height:7px;border-radius:50%;background:var(--surface-3);
+      transition:background 260ms var(--ease-out),transform 260ms var(--ease-out)}
+.yngre__tester i.tatt{background:var(--mint);transform:scale(1.15)}
+.yngre figcaption{margin-top:14px;font-size:13px;line-height:1.45;color:var(--text-faint)}
+.yngre.gaar .yngre__tall{color:var(--mint)}
+.yngre.gaar /* «ÅR» følger tallet i farge, men i --mint, ikke --mint-dim.
+   --mint-dim #2F7C53 gir 4,06:1 mot ren #0A0A0C — under 4,5 for liten
+   tekst før noe glød er lagt inn i det hele tatt, og 2,27:1 over
+   glødet. Den er et flate- og rammetoken, aldri et teksttoken.
+   --mint på samme flate: 9,5:1. Størrelsen bærer hierarkiet her, 14 px
+   sperret mot 96 px — fargen trengte ikke å gjøre det også. */
+.yngre__tall span{color:var(--mint)}
+.yngre.landet .yngre__tall b{animation:landing 340ms var(--ease-out)}
+@keyframes landing{0%{transform:scale(1.05)}100%{transform:scale(1)}}
+/* Glødet. Dette er ikke min komposisjon — den er lest rett ut av
+   «Session / Result»-skjermen Erik sendte 13. august, lag for lag:
+     grunnflate  #191C1A           (ikke --bg; den er grønnstukket)
+     mint-glød   radial 133,255,182 → 47,124,83, 80 % dekning, senter
+                 x 28 % / y 4 % — regnet ut av rect'ens 1010,62² på
+                 -199,69 / -426,19 i et 1080-lerret
+     mørk glød   samme størrelse, senter x 122 %, mix-blend-mode screen,
+                 50 % — den løfter høyre kant så den ikke blir flat sort
+     sløret      rgba(255,255,255,.05) + backdrop-filter blur(160px)
+   Sløret er det som gjør den dyr. Uten det er de to gradientene bare
+   to blobber med harde kanter; med det blir de én vask. Derfor har
+   glødene et gjennomsiktig ytterstopp også — faller blur bort, skal
+   flata fortsatt se ment ut, ikke halvferdig. */
+.glod{position:absolute;inset:0;z-index:0;pointer-events:none;background:#191C1A}
+.glod i,.glod b{position:absolute;inset:0;display:block}
+/* Geometrien er regnet om, ikke kopiert. Deres glød er r=505 px med
+   senter 305/79 i et 1080×1920-lerret — altså radius 46,8 % av bredda,
+   senter 28 % inn og 4 % ned. Prosent på `circle` er ugyldig CSS, så
+   den står som ellipse med begge radiene oppgitt; under sløret er den
+   lille ellipsiteten usynlig. Senteret er flyttet til 10 % fordi denne
+   seksjonen ikke har en topplinje å gjemme kjernen bak — lå den på 4 %,
+   havnet all minten over teksten og ut av skjermen. */
+.glod i:first-child{background:radial-gradient(ellipse 47% 36% at 28% 10%,
+      rgba(133,255,182,.80) 0%,rgba(133,255,182,.80) 30%,
+      rgba(47,124,83,.80) 68%,rgba(47,124,83,0) 88%)}
+.glod i+i{background:radial-gradient(ellipse 47% 36% at 122% 10%,#0A0A0C 54%,#28282A 100%);
+      mix-blend-mode:screen;opacity:.5}
+/* Sløret er det som gjør glødet mulig å ha tekst over. Det blurrer
+   kjernen utover og snitter den mot det mørke rundt — uten det er rå
+   mint på 80 % en flate hvit tekst ikke kan stå på i det hele tatt.
+   160 px hos dem er 160 av 1080 piksler bredde; oversatt til 375 blir
+   det 55. Å skrive 160 her var en enhetsfeil, og den gjorde flata så
+   utvasket at glødet forsvant helt. */
+.glod b{background:rgba(255,255,255,.05)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glod b{-webkit-backdrop-filter:blur(55px);backdrop-filter:blur(55px)}
+}
+/* Bare en bunnfade, så seksjonen møter sida under seg. Ingen skrim over
+   glødet — den forrige varianten hadde en, og den la 88 % sort over
+   hele flata for å verne kontrast som glødet ikke truet. */
+.glod::after{content:"";position:absolute;inset:0;
+      background:linear-gradient(180deg,rgba(10,10,12,0) 52%,rgba(10,10,12,.6) 86%,#0A0A0C 100%)}
+/* Over-varianten ligger på et FOTO, ikke på en tom flate. Tre forskjeller:
+   ingen ugjennomsiktig grunnfarge (den ville dekket bildet), mix-blend-mode
+   screen så glødet leser som et lys i rommet i stedet for et lag foran det,
+   og ingen backdrop-filter — å blurre bakgrunnen her ville blurret motivet.
+   Uten sløret må mykheten ligge i gradienten selv, derfor flere stopp. */
+.glod--over{background:none;z-index:1}
+.glod--over i:first-child{mix-blend-mode:screen;opacity:.62;
+      background:radial-gradient(ellipse 62% 42% at 26% 16%,
+      rgba(133,255,182,.62) 0%,rgba(110,225,160,.50) 22%,
+      rgba(70,165,112,.34) 46%,rgba(47,124,83,.16) 68%,rgba(47,124,83,0) 86%)}
+.glod--over i+i{mix-blend-mode:normal;opacity:.5;
+      background:linear-gradient(180deg,rgba(10,10,12,0) 34%,rgba(10,10,12,.5) 78%,rgba(10,10,12,.86) 100%)}
+.glod--over::after{content:none}
+
+.end__1{position:relative}
+.end__1 .wrap{position:relative;width:100%}
+.end__2{position:relative;overflow:hidden;padding:0}
+.end__2 .wrap{position:relative;z-index:2;width:100%}
+.end__2 p{font-size:clamp(25px,7vw,31px);line-height:1.3;color:var(--text-2)}
+.end__2 b{font-weight:300;color:#fff;display:block}
+.end__2 b+b{margin-top:6px}
+/* Signaturen. Den eneste linja på siden som har lov til å være et
+   opptrinn — den er merkevarens egen setning og det siste man leser
+   før handlingen. Tre lag, i denne rekkefølgen:
+     1. ordene kommer ett og ett, med et lite fall
+     2. et mint lys feier én gang over hele linja
+     3. linja puster ferdig og blir stående
+   Alt går på transform, opacity og background-position. Ingenting av
+   det utløser layout, og hele greia varer 2,4 sekunder én gang. */
+/* Signaturen sto på egen svart skjerm. Den står nå i glasset over bildet,
+   og skjermen under den er borte — de tre linjene «Test igjen / Følg
+   utviklingen / Kjenn at treningen virker» sa det samme som kapittel 6b
+   alt hadde sagt, bare med flere ord. Glasset får litt mer luft her enn
+   ellers, fordi tre ord i 34 px trenger rammen mer enn en brødtekst gjør. */
+.glass--sig{padding:40px 26px;text-align:left}
+.glass--sig .sig{font-size:clamp(28px,8vw,34px);color:var(--mint);line-height:1.15}
+.sig span{display:inline-block;opacity:0;transform:translateY(14px) rotate(1.5deg);
+      transition:opacity 520ms var(--ease-out),transform 620ms var(--ease-out)}
+.sig.in span{opacity:1;transform:none;transition-delay:calc(var(--i) * 150ms)}
+.sig.feier{
+      background:linear-gradient(100deg,
+        var(--mint) 0%, var(--mint) 34%, #fff 46%, var(--mint) 58%, var(--mint) 100%);
+      background-size:280% 100%;
+      -webkit-background-clip:text;background-clip:text;
+      -webkit-text-fill-color:transparent;color:transparent;
+      animation:feie 1150ms var(--ease-both) forwards}
+@keyframes feie{from{background-position:120% 0}to{background-position:-40% 0}}
+.sig.pust{text-shadow:0 0 26px rgba(133,255,182,.45);transition:text-shadow 900ms var(--ease-both)}
+.avdekket .sig span,.rolig .sig span{opacity:1;transform:none;transition-delay:0s}
+.end__photo{margin:0;height:min(46vh,400px);height:min(46svh,400px);overflow:hidden;position:relative}
+.end__photo img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;
+      transform:scale(1.07);transition:transform 1600ms var(--ease-out)}
+.end__photo.in img{transform:scale(1)}
+.end__photo::after{content:"";position:absolute;inset:0;
+      background:linear-gradient(180deg,rgba(10,10,12,.55),rgba(10,10,12,0) 34%,#0A0A0C 96%)}
+
+/* Medieflatene følger tekstkolonnen på store skjermer. §9.1: siden skal
+   se ut som den er laget for mobil, også når den ikke vises på mobil.
+   `width:100%` er ikke overflødig: kortet er en flex-kolonne, og auto-
+   marginer på et flex-element slår av `stretch`. Uten bredden krympet
+   bildet til 103 px — bildets eget sideforhold ved 208 px høyde. */
+.card__media,.k5 .band,.k6 .band,.end__photo{width:100%;max-width:560px;margin-inline:auto}
+
+
+.cta{padding:4px 0 0}
+
+/* Nivåvelger. §15.4 sa «ingen spørsmål til brukeren av noe slag» — den
+   regelen er opphevet av oppdragsgiver 13. august for nettopp dette
+   spørsmålet, og det er det ene spørsmålet som tjener brukeren: en
+   nybegynner endrer seg raskere enn en erfaren løfter, så intervallet
+   skal ikke være det samme. Hvert valg viser sitt eget antall uker, så
+   mekanikken er synlig og ingen dato kommer overraskende. */
+.nivaa{margin-bottom:20px}
+.nivaa__sp{font-size:16.5px;line-height:1.4;color:#fff;margin-bottom:11px}
+.nivaa__hvorfor{font-size:13px;line-height:1.45;color:var(--text-muted);max-width:34ch;
+      margin-bottom:12px}
+.nivaa__valg{display:flex;gap:8px}
+.nivaa__valg button{flex:1 1 0;min-height:56px;padding:8px 4px;display:flex;flex-direction:column;
+      align-items:center;justify-content:center;gap:2px;
+      background:transparent;border:1px solid var(--border);border-radius:var(--radius-sm);
+      color:var(--text-muted);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;
+      transition:border-color var(--dur-micro),color var(--dur-micro),background var(--dur-micro)}
+.nivaa__valg b{font-weight:400;font-size:13px;letter-spacing:-.01em;line-height:1.2;text-align:center}
+.nivaa__valg span{font-size:11.5px;color:var(--text-faint);font-variant-numeric:tabular-nums}
+.nivaa__valg button[aria-pressed="true"]{border-color:var(--mint);color:#fff;
+      background:rgba(133,255,182,.08)}
+.nivaa__valg button[aria-pressed="true"] span{color:var(--mint)}
+.cta h3{font-size:22px;line-height:1.3;font-weight:400;letter-spacing:-.01em;margin-bottom:20px}
+.btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;
+      padding:14px 18px;background:var(--mint);color:#0A0A0C;border:0;border-radius:var(--radius-sm);
+      font:inherit;font-size:17px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;
+      transition:transform var(--dur-micro) var(--ease-out),background var(--dur-micro)}
+.btn:active{transform:scale(.985);background:#6FEFA5}
+.btn__plus{flex:none;width:26px;height:26px;border:1px solid rgba(10,10,12,.32);border-radius:2px;
+      display:grid;place-items:center;font-size:17px;line-height:1;
+      transition:transform 420ms var(--ease-out)}
+.btn:active .btn__plus{transform:rotate(90deg)}
+.btn[data-done="1"]{background:var(--surface-2);color:#fff;box-shadow:inset 0 0 0 1px var(--mint-dim)}
+.cta .fine{margin-top:12px}
+.ok{margin-top:14px;font-size:14px;line-height:1.45;color:var(--mint);display:none;
+      align-items:flex-start;gap:9px}
+.ok.on{display:flex;animation:unfold 420ms var(--ease-out)}
+.ok svg{flex:none;margin-top:3px}
+.lnk{display:inline-flex;align-items:center;gap:9px;margin-top:22px;min-height:44px;padding:0;
+      background:none;border:0;color:var(--text-2);font:inherit;font-size:16px;cursor:pointer;
+      border-bottom:1px solid var(--border-strong);border-radius:0;
+      transition:color var(--dur-micro),border-color var(--dur-micro)}
+.lnk:hover{color:#fff;border-color:var(--mint)}
+.lnk[hidden]{display:none}   /* display på klassen slår UA-regelen ellers */
+
+.foot{padding:36px 0 calc(30px + env(safe-area-inset-bottom));margin-top:34px;
+      border-top:1px solid var(--border);font-size:13px;color:var(--text-faint);line-height:1.8}
+.foot b{font-weight:400;color:var(--text-muted)}
+.foot__row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.foot button{background:none;border:0;padding:0;min-height:44px;font:inherit;font-size:13px;
+      color:var(--text-muted);cursor:pointer;border-bottom:1px solid transparent;
+      transition:color var(--dur-micro),border-color var(--dur-micro)}
+.foot button:hover{color:#fff;border-color:var(--border-strong)}
+/* Lenka finnes ikke ennå. Da later vi ikke som den gjør det. */
+.todo{color:var(--text-faint);border-bottom:1px dashed var(--surface-3);cursor:help}
+
+/* ═══ REDUSERT BEVEGELSE ═════════════════════════════════
+   Klassen .rolig settes av JS enten fra systeminnstillingen
+   eller fra ?rolig=1 i URL-en, så den rolige versjonen kan
+   demonstreres uten å endre telefonens innstillinger.
+   @media-blokka under er sikkerhetsnettet hvis JS ikke kjører. */
+@media (prefers-reduced-motion:reduce){
+  /* delay må nullstilles, ikke bare duration: en stagger på 5 x 80 ms
+     overlever ellers i den rolige versjonen som en kaskade. */
+  *,*::before,*::after{animation-duration:1ms !important;animation-iteration-count:1 !important;
+                        transition-duration:1ms !important;transition-delay:0s !important;
+                        animation-delay:0s !important;scroll-behavior:auto !important}
+}
+.rolig *,.rolig *::before,.rolig *::after{
+  animation-duration:1ms !important;animation-iteration-count:1 !important;
+  transition-duration:1ms !important;transition-delay:0s !important;
+  animation-delay:0s !important;scroll-behavior:auto !important}
+.rolig .hero__media img{animation:none;transform:scale(1.04)}
+.rolig .sticky{position:static;height:auto;padding-bottom:24px}
+.rolig .dots{display:none}
+.rolig .steps{margin-top:0}
+.rolig .step{height:auto;padding:0 24px}
+.rolig .step:last-child{height:auto}
+.rolig .step__sr{position:static;width:auto;height:auto;clip-path:none;white-space:normal;
+          display:block;padding-top:22px;margin-top:22px;border-top:1px solid var(--border)}
+.rolig .step__sr strong{display:block;font-size:19px;font-weight:400;margin-bottom:5px}
+.rolig .step__sr span{font-size:15.5px;color:var(--text-muted)}
+.rolig .plot .step__sr{display:none}
+.rolig .caption{display:none}
+.rolig .plot svg{max-height:none}
+.rolig .hint svg{animation:none}
+.rolig .videre{display:none}
+.rolig .k2__grad{opacity:.8}
+/* kapittel 4–7 i rolig versjon: ingen snap, ingen skjermhøyder som
+   krever scroll for å avsløre en linje, alt synlig med én gang. */
+.rolig .card{min-height:0;scroll-snap-align:none}
+.rolig .card__media img,.rolig .end__photo img{transform:none}
+.rolig .card__in>*{opacity:1;transform:none}
+.rolig .card__lite{opacity:.14}
+.rolig .ticks li{opacity:1;transform:none}
+.rolig .setn{opacity:1;transform:none;transition-delay:0s}
+.rolig .turn{min-height:0;padding:56px 0}
+.rolig .end__screen{min-height:0;padding:20px 0}
+.rolig .end__photo{height:min(38vh,320px);height:min(38svh,320px)}
+.rolig .prog{display:none}
+
+.utkast{margin:0 0 34px;padding:12px 14px;border-radius:var(--radius-sm);
+      border:1px solid var(--brand-dim);color:var(--brand);
+      font-size:13px;line-height:1.45}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ TOPPLINJE ═══════════════ -->
+<header class="top" id="top" data-fest="0">
+  <div class="top__in">
+    <span class="top__logo" role="img" aria-label="Alphatek"><svg viewBox="388 392 1130 300" aria-hidden="true" focusable="false"><rect x="494.44" y="401.24" width="46.02" height="46.03"/><rect x="448.42" y="447.27" width="46.03" height="92.05"/><rect x="540.47" y="447.27" width="46.03" height="92.05"/><polygon points="586.49 539.32 586.49 585.35 448.42 585.35 448.42 539.32 402.39 539.32 402.39 677.39 448.42 677.39 448.42 631.37 586.49 631.37 586.49 677.39 632.52 677.39 632.52 539.32 586.49 539.32"/><path d="M722.61,637.6l-13.6,40h-20.2l49-133.39h20.4L807.4,677.6H786.6l-13.8-40Zm25.2-72.79-19.6,56.79h39.2Z"/><path d="M841.86,678.26h-18.4V544.88h18.4Z"/><path d="M885.06,580.21v10.6c9-8.8,17.59-12.6,29.39-12.6,25.8,0,42.8,20.39,42.8,51.79,0,30.6-16,50.2-41.2,50.2-13,0-23.59-4.6-31-13.6v41.59h-18.4v-128Zm-1,48.39c0,23.4,9.59,36.2,27.39,36.2,17.4,0,27.2-12.8,27.2-35.6s-9.8-35.59-27.2-35.59S884.06,606.4,884.06,628.6Z"/><path d="M992.78,589.81c9.4-8.2,17.19-11.4,28.79-11.4,11.8,0,21.4,4,27.2,11.2,4.6,5.6,6.4,12.39,6.4,23.39v64.6h-18.4V616c0-8.2-1-12.4-4-15.6-3.2-3.59-8.4-5.59-14.8-5.59-16,0-25.19,9.59-25.19,25.79v57h-18.4V544.21h18.4Z"/><path d="M1079.3,613c.8-11.4,3-18.19,7.8-23.59,6.19-7,17.79-11,31.39-11,24,0,37.6,11.4,37.6,31.39v45.4c0,7.6,1,9.2,5.2,9.2a12.09,12.09,0,0,0,4.8-1v14.2a52.74,52.74,0,0,1-12,1.4c-8.8,0-12.8-3.8-14.4-13-9.8,9.8-20.4,14.2-33.4,14.2-18.79,0-31.59-11.6-31.59-28.6,0-15.6,9.6-25.2,29.19-29.2l21.4-4.2c11.6-2.2,14-4,14-10,0-9.4-8.2-15.19-21.2-15.19-9.4,0-16.8,3-19.4,8.19-1.4,2.6-1.8,4.8-2.2,11.8Zm60.39,15a77.42,77.42,0,0,1-11.4,3.6l-18.8,4.4c-11.2,2.6-16.2,7.2-16.2,14.8,0,8.8,7.2,14.8,18,14.8,15.6,0,28.4-11.4,28.4-25.2Z"/><path d="M1222.08,595.6h-17.4v60.6c0,5.6,2.6,8.8,7.2,8.8,2.6,0,5.2-.6,10.2-2.6v15c-8,1.8-11,2.2-15.4,2.2-13.8,0-20.4-7.4-20.4-23.4V595.6h-13V581h13v-30.6h18.4V581h17.4Z"/><path d="M1250.87,633.8c1.4,19.8,11.4,31,28,31,11.4,0,19-5.4,23.4-16.8h17.6c-4.6,20.2-20,32.2-41.4,32.2-27.2,0-46-20.8-46-51s18.39-50.79,45.39-50.79c19.2,0,33.2,10.2,39.6,28.79,2.4,7.2,3.6,15,3.8,26.6Zm51.2-13.4c-.8-17.6-9.6-27.39-24.2-27.39-15,0-25.8,11.19-26.8,27.39Z"/><path d="M1425.72,677.6h-22.4L1369.93,627l-13.8,12.2v38.4h-18.4V544.21h18.4V617.4L1397.52,581h24.4l-39,34.39Z"/></svg></span>
+    <div class="lang" role="group" aria-label="Språk / Language" id="lang">
+      <button type="button" data-lang="nb" aria-pressed="true" lang="nb">
+        <svg viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" fill="#BA0C2F"/><rect x="6" width="4" height="16" fill="#fff"/><rect y="6" width="22" height="4" fill="#fff"/><rect x="7" width="2" height="16" fill="#00205B"/><rect y="7" width="22" height="2" fill="#00205B"/></svg><span>NO</span></button>
+      <button type="button" data-lang="en" aria-pressed="false" lang="en">
+        <svg viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" fill="#012169"/><path d="M0 0l22 16M22 0L0 16" stroke="#fff" stroke-width="3.2"/><path d="M0 0l22 16M22 0L0 16" stroke="#C8102E" stroke-width="1.9"/><path d="M11 0v16M0 8h22" stroke="#fff" stroke-width="5.3"/><path d="M11 0v16M0 8h22" stroke="#C8102E" stroke-width="3.2"/></svg><span>EN</span></button>
+    </div>
+  </div>
+  <div class="prog" id="prog" aria-hidden="true"></div>
+</header>
+
+<!-- ═══════════════ KAPITTEL 1 — HERO ═══════════════ -->
+<header class="hero" data-kap="1">
+  <div class="hero__media">
+    <img src="media/hero-balanse.webp" width="900" height="1600" fetchpriority="high"
+         alt="En kvinne balanserer på ett bein på kraftplata. Skjermen ved siden av viser balansetiden." decoding="async">
+  </div>
+  <div class="hero__scrim"></div>
+  <div class="hero__glow"></div>
+
+  <div class="hero__inner wrap">
+    <p class="eyebrow rise" data-d="0">Fitness Age</p>
+    <h1 class="rise" data-d="1">Resultatet ditt<br>er startstreken.</h1>
+    <p class="lede rise" data-d="2"><span class="setn" style="--i:0">Fitness Age gjør styrke,
+       eksplosivitet og balanse enklere å forstå.</span>
+       <span class="setn" style="--i:1">Test igjen senere, og se om treningen virker.</span></p>
+    <p class="cue rise" data-d="3">
+      <svg width="13" height="17" viewBox="0 0 13 17" fill="none" aria-hidden="true">
+        <path d="M6.5 1v14M1.5 10.5 6.5 15.5l5-5" stroke="currentColor" stroke-width="1.3"
+              stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Bla ned
+    </p>
+  </div>
+</header>
+
+<!-- ═══════════════ KAPITTEL 2 — ETT TALL ═══════════════ -->
+<section class="k2" id="k2" data-kap="2" aria-labelledby="k2h">
+  <div class="k2__grad" aria-hidden="true"></div>
+  <div class="k2__in wrap">
+    <h2 id="k2h" class="rise">Ett tall.<br>En tydelig retning.</h2>
+
+    <figure class="device rise" data-d="1">
+      <div class="device__frame">
+        <video id="resultat" playsinline muted loop preload="none"
+               poster="media/resultat-poster.webp"
+               aria-label="Animasjon av en Fitness Age-resultatside. Ett hovedtall øverst, og under det tre delmålinger: hopp, drag og balanse.">
+          <source src="media/resultat.mp4" type="video/mp4">
+        </video>
+      </div>
+      <!-- WCAG 2.2.2, nivå A: bevegelse som starter av seg selv, varer over
+           fem sekunder og står sammen med annet innhold må kunne stoppes.
+           Videoen er 9,2 s og går i løkke. Den rolige versjonen dekker bare
+           dem som har satt systemflagget — dette dekker resten.
+           To faste tekster i HTML, ikke én tekst byttet fra JS: språkbytteren
+           samler tekstnodene ved oppstart og skriver dem tilbake fra den
+           norske kilden, så en JS-satt etikett ville blitt overskrevet ved
+           første språkbytte. -->
+      <button type="button" class="vidpaus" id="vidpaus" aria-pressed="false"
+              aria-controls="resultat"><span data-nar="av">Pause</span><span
+              data-nar="på">Spill av</span></button>
+      <figcaption>Eksempel på en resultatside. Tallene er ikke dine.</figcaption>
+    </figure>
+
+    <p class="rise" data-d="1"><span class="setn setn--drop" style="--i:0">Kilo.</span>
+       <span class="setn setn--drop" style="--i:1">Centimeter.</span>
+       <span class="setn setn--drop" style="--i:2">Sekunder.</span>
+       <span class="setn setn--drop" style="--i:3">Watt.</span>
+       <span class="setn setn--drop" style="--i:4">Mye å holde styr på.</span></p>
+    <p class="lead rise" data-d="2">Fitness Age samler det i ett tall du husker.</p>
+    <p class="fine rise" data-d="3" style="margin-top:20px">Ett tall forteller ikke alt. Men det gjør utviklingen lettere å følge.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ KAPITTEL 3 — GRAFEN ═══════════════ -->
+<section class="k3-intro wrap" aria-labelledby="k3h">
+  <h2 id="k3h" class="rise">Kroppen eldes<br>ikke på én måte.</h2>
+  <p class="rise"><span class="setn" style="--i:0">Muskelmasse, styrke, eksplosivitet og balanse
+     utvikler seg forskjellig gjennom livet.</span>
+     <span class="setn" style="--i:1">Det er derfor Fitness Age ser på mer enn én egenskap.</span></p>
+</section>
+
+<section class="scrolly" id="scrolly" data-kap="3">
+  <div class="sticky" id="sticky" data-lag="a">
+
+    <div class="dots" aria-hidden="true" id="dots"></div>
+
+    <figure class="plot" style="margin:0">
+      <svg id="graf" viewBox="0 0 360 250" role="img"
+           aria-labelledby="graftit grafdesc" preserveAspectRatio="xMidYMid meet">
+        <title id="graftit">Fysisk kapasitet fra 20 til 100 år</title>
+        <desc id="grafdesc">Fire modellerte kurver som viser relativ fysisk kapasitet i prosent av nivået
+          ved 20 til 30 år. Muskelmasse faller minst, deretter muskelstyrke, så eksplosiv kraft.
+          Balanse faller mest. Kurvene starter samlet på 100 prosent og vifter fra hverandre med
+          økende alder. Full tabell er tilgjengelig under grafen.</desc>
+
+        <defs>
+          <linearGradient id="gapgrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%"  stop-color="#B77B22" stop-opacity=".15"/>
+            <stop offset="100%" stop-color="#4C8FF1" stop-opacity=".04"/>
+          </linearGradient>
+        </defs>
+
+        <g class="grid" id="grid"></g>
+        <g class="axis" id="axis"></g>
+
+        <path class="gapfill" id="gapfill" fill="url(#gapgrad)" d=""></path>
+
+        <path class="serie serie--1" id="p1" d=""></path>
+        <path class="serie serie--2" id="p2" d=""></path>
+        <path class="serie serie--3" id="p3" d=""></path>
+        <path class="serie serie--4" id="p4" d=""></path>
+        <path class="serie serie--1 tail" id="t1" d=""></path>
+        <path class="serie serie--2 tail" id="t2" d=""></path>
+        <path class="serie serie--3 tail" id="t3" d=""></path>
+        <path class="serie serie--4 tail" id="t4" d=""></path>
+
+        <g id="tags"></g>
+
+        <g class="marker" id="marker">
+          <line class="marker__line" id="mline" y1="0" y2="0"></line>
+          <circle class="mdot mdot--1" id="d1" r="4.2"></circle>
+          <circle class="mdot mdot--2" id="d2" r="4.2"></circle>
+          <circle class="mdot mdot--3" id="d3" r="4.2"></circle>
+          <circle class="mdot mdot--4" id="d4" r="4.2"></circle>
+          <circle class="marker__ring" id="mring" r="9"></circle>
+          <rect class="marker__knob" id="mknob" width="26" height="4" rx="2"></rect>
+        </g>
+
+        <rect class="marker__hit" id="hit" x="0" y="0" width="360" height="250"></rect>
+      </svg>
+      <figcaption class="step__sr">Fire kurver over fysisk kapasitet fra 20 til 100 år.
+        Muskelmasse faller minst, balanse mest.</figcaption>
+    </figure>
+
+    <div class="readout" id="readout">
+      <p class="readout__age"><b id="rAge">—</b><span>år</span></p>
+      <div class="rows" id="rows" role="group" aria-label="Kurver — trykk for å løfte fram én">
+        <button type="button" class="r" data-s="1" aria-pressed="false"><i></i><span>Muskelmasse</span><b id="v1">—</b></button>
+        <button type="button" class="r" data-s="2" aria-pressed="false"><i></i><span>Muskelstyrke</span><b id="v2">—</b></button>
+        <button type="button" class="r" data-s="3" aria-pressed="false"><i></i><span>Eksplosiv kraft</span><b id="v3">—</b></button>
+        <button type="button" class="r" data-s="4" aria-pressed="false"><i></i><span>Balanse*</span><b id="v4">—</b></button>
+      </div>
+      <div class="cues">
+        <p class="hint" id="hint">
+          <svg width="17" height="11" viewBox="0 0 17 11" fill="none" aria-hidden="true">
+            <path d="M1 5.5h15M12 1.5l4 4-4 4" stroke="currentColor" stroke-width="1.3"
+                  stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Dra i linjen
+        </p>
+        <p class="videre" id="videre" aria-hidden="true">
+          Bla ned
+          <svg width="13" height="17" viewBox="0 0 13 17" fill="none" aria-hidden="true">
+            <path d="M6.5 1v14M1.5 10.5 6.5 15.5l5-5" stroke="currentColor" stroke-width="1.3"
+                  stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </p>
+      </div>
+    </div>
+
+    <div class="caption" aria-hidden="true"><div class="caption__in" id="cap"></div></div>
+  </div>
+
+  <!-- stegene. Teksten ligger i DOM for skjermlesere og for redusert bevegelse. -->
+  <div class="steps" id="steps">
+    <div class="step" data-step="1" data-age="" data-lit="1">
+      <p class="step__sr"><strong>Muskelmasse.</strong><span>Den holder seg lengst. Ved 80 år er det meste fortsatt der.</span></p></div>
+    <div class="step" data-step="2" data-age="" data-lit="2">
+      <p class="step__sr"><strong>Muskelstyrke.</strong><span>Kraften faller raskere enn massen. Det er ikke det samme.</span></p></div>
+    <div class="step" data-step="3" data-age="" data-lit="3">
+      <p class="step__sr"><strong>Eksplosiv kraft.</strong><span>Hvor raskt du klarer å bruke kraften, faller raskest av alt.</span></p></div>
+    <div class="step" data-step="4" data-age="" data-lit="4">
+      <p class="step__sr"><strong>Balanse.</strong><span>Den egenskapen som endrer seg mest — og den som er lettest å overse.</span></p></div>
+    <div class="step" data-step="5" data-age="" data-lit="0">
+      <p class="step__sr"><strong>Nå er den din.</strong><span>Dra i linjen for å se verdiene ved en hvilken som helst alder.</span></p></div>
+  </div>
+</section>
+
+<!-- ═══════════════ ETTER GRAFEN ═══════════════ -->
+<section class="after wrap">
+  <div class="tools">
+    <button type="button" id="btnMethod" aria-expanded="false" aria-controls="method">Om datagrunnlaget</button>
+    <button type="button" id="btnTable"  aria-expanded="false" aria-controls="tablebox">Vis som tabell</button>
+  </div>
+
+  <div class="panelbox" id="method">
+    <p>Kurvene viser modellerte, typiske utviklingstrekk basert på forskningslitteratur.
+       De beskriver befolkningsgjennomsnitt, ikke hva som er mulig for ett individ.</p>
+    <h3>Hva kurvene er</h3>
+    <p>Kurvene er ikke Alphateks egne data. De er hentet fra forskningslitteraturen om hvordan
+       muskelmasse, styrke, eksplosiv kraft og balanse endrer seg med alder, og satt sammen fra
+       mønstre som går igjen der. De kommer ikke fra én enkelt studie som har målt alle fire på de
+       samme menneskene.</p>
+    <p>De står på siden av én grunn: å vise hvorfor det er verdt å måle disse fire egenskapene hver
+       for seg. Det er noe annet enn å vise hvordan tallet ditt regnes ut.</p>
+    <h3>Hva de beskriver</h3>
+    <p>Typiske utviklingstrekk i en befolkning. Ikke en grense for hva kroppen kan, ikke en prognose for
+       deg, og ikke en fasit for hva som skjer hvis du trener.</p>
+    <h3>Nivået 100 %</h3>
+    <p>Alt er regnet relativt til nivået rundt 20–30 år, som er satt til 100 %. Det er et
+       sammenligningspunkt, ikke et mål.</p>
+    <h3>Segmentet fra 90 til 100 år</h3>
+    <p>Datagrunnlaget for de eldste aldersgruppene er tynt. Den delen av kurvene er ekstrapolert og
+       tegnet med stiplet linje. Den skal leses som en retning, ikke som et tall.</p>
+    <h3>Om «eksplosiv kraft»</h3>
+    <p>Kurven representerer den raske enden av kraftutvikling — i litteraturen omtalt som
+       <i>rate of force development</i> (RFD) og eksplosiv kapasitet. Vi bruker «eksplosiv kraft» på
+       resten av siden fordi det beskriver det samme uten å kreve forkunnskaper.</p>
+    <h3>Om balansekurven *</h3>
+    <p>Balansekurven er modellert med balansekapasitet uttrykt som tid i ettbeinsstående med lukkede
+       øyne, relativt til unge voksne. Andre balansetester, inkludert kraftplatemålinger, kan gi en
+       annen kurve. Kurven sier altså ikke at Alphateks balansescore faller nøyaktig slik.</p>
+    <h3>Hvor tallet ditt kommer fra</h3>
+    <p>Fitness Age regnes ut ved å sammenligne testresultatene dine med målinger samlet inn fra mange
+       andre. Sammenligningen er ikke mot alle — den er mot folk som ligner deg, og den tar hensyn til
+       høyde, vekt, alder, kjønn og hvordan øvelsen ble utført.</p>
+    <p>Det er derfor tallet betyr noe. 300 watt alene sier lite. 300 watt sammenlignet med det som er
+       typisk for noen med din kroppsstørrelse og alder, sier noe.</p>
+    <p>Det er ikke en rangering. Sammenligningen gir tallet en skala; den plasserer deg ikke på en
+       liste. Siden viser deg aldri hvordan du ligger an mot andre medlemmer, og motstanderen din er
+       ditt eget forrige resultat.</p>
+    <p>Slik blir sammenligningen til et tall: ligger resultatet midt på treet for din gruppe, blir
+       Fitness Age lik alderen din. Er det bedre, trekkes det fra år. Er det svakere, legges det til
+       år — og der er det et tak: <b>et svakt resultat kan aldri legge til mer enn fem år.</b></p>
+    <h3>Hva grafen ikke er</h3>
+    <p>Den er ikke en validering av Fitness Age-algoritmen. Den forklarer hvorfor vi måler flere
+       egenskaper — ikke hvor godt vi måler dem.</p>
+    <h3>Om trening</h3>
+    <p>Trening kan påvirke alle fire egenskapene. Vi påstår ikke at trening opphever aldersrelatert
+       endring.</p>
+  </div>
+
+  <div class="panelbox" id="tablebox">
+    <table>
+      <caption>Relativ fysisk kapasitet i prosent av nivået ved 20–30 år. Modellerte verdier.
+        Radene 90 og 100 år er ekstrapolert.</caption>
+      <thead><tr>
+        <th scope="col">Alder</th>
+        <th scope="col"><span class="tblkey" style="background:var(--s1)"></span>Masse</th>
+        <th scope="col"><span class="tblkey" style="background:var(--s2)"></span>Styrke</th>
+        <th scope="col"><span class="tblkey" style="background:var(--s3)"></span>Eksplosiv</th>
+        <th scope="col"><span class="tblkey" style="background:var(--s4)"></span>Balanse*</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="loft wrap">
+    <p class="loft__h rise">Kurvene viser et gjennomsnitt.<br>Ikke deg.</p>
+    <p class="loft__p rise" data-d="1">Alle fire egenskapene kan trenes — også de som faller raskest.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ KAPITTEL 4 — TRE EGENSKAPER ═══════════════ -->
+<section class="k4" id="k4" data-kap="4" aria-labelledby="k4h">
+  <div class="k4__head wrap">
+    <h2 id="k4h" class="rise">Tre egenskaper.<br>Tre deler av historien.</h2>
+    <p class="fine rise" data-d="1">Samme kurver som over. Trykk på en alder.</p>
+  </div>
+
+  <div class="cards" id="cards">
+
+    <article class="card" data-s="2" data-ghost="1" style="--c:var(--s2);--cg:var(--s1)" aria-labelledby="c1h">
+      <div class="card__lite"></div>
+      <figure class="card__media">
+        <img src="media/kort-styrke.webp" width="1120" height="560" loading="lazy"
+             style="object-position:50% 50%"
+             alt="En kvinne drar i et håndtak festet til kraftplata. Skjermen bak henne viser 123 kilo." decoding="async">
+      </figure>
+      <div class="card__in wrap">
+        <p class="card__kick">Styrke</p>
+        <h3 id="c1h">Hvor mye kraft kan du produsere?</h3>
+        <p class="card__p"><span class="setn" style="--i:0">Styrke er kraften kroppen klarer å lage.</span>
+           <span class="setn" style="--i:1">Den er med hver gang du løfter, bærer, skyver eller
+           reiser deg fra en stol.</span></p>
+        <div class="mini">
+          <svg class="minisvg" viewBox="0 0 300 92" aria-hidden="true"></svg>
+          <div class="mini__chips" role="group" aria-label="Velg alder for kurveutsnittet">
+            <button type="button" data-age="40" aria-pressed="false">40 år</button>
+            <button type="button" data-age="60" aria-pressed="true">60 år</button>
+            <button type="button" data-age="80" aria-pressed="false">80 år</button>
+          </div>
+          <div class="mini__rows">
+            <p class="mini__row"><i></i><span>Muskelstyrke</span><b data-v="main">—</b></p>
+            <p class="mini__row mini__row--ghost"><i></i><span>Muskelmasse</span><b data-v="ghost">—</b></p>
+          </div>
+          <p class="mini__note">Modellert nivå i prosent av nivået ved 20–30 år.</p>
+        </div>
+      </div>
+
+      <div class="card__over wrap rise">
+        <p class="card__ey">Over tid</p>
+        <p class="card__tid">Å ha musklene i behold er ikke det samme som å ha kraften.</p>
+      </div>
+    </article>
+
+    <article class="card" data-s="3" data-ghost="2" style="--c:var(--s3);--cg:var(--s2)" aria-labelledby="c2h">
+      <div class="card__lite"></div>
+      <figure class="card__media">
+        <img src="media/kort-eksplosiv.webp" width="1120" height="560" loading="lazy"
+             style="object-position:50% 72%"
+             alt="En kvinne i lufta over en lysende grønn ring på kraftplata. Skjermen viser hopphøyden." decoding="async">
+      </figure>
+      <div class="card__in wrap">
+        <p class="card__kick">Eksplosivitet</p>
+        <h3 id="c2h">Hvor raskt kan du bruke kraften din?</h3>
+        <p class="card__p"><span class="setn" style="--i:0">Eksplosivitet er evnen til å utvikle kraft
+           raskt.</span> <span class="setn" style="--i:1">Det er forskjellen på å klare å reise seg,
+           og å reise seg kjapt.</span></p>
+        <div class="mini">
+          <svg class="minisvg" viewBox="0 0 300 92" aria-hidden="true"></svg>
+          <div class="mini__chips" role="group" aria-label="Velg alder for kurveutsnittet">
+            <button type="button" data-age="40" aria-pressed="false">40 år</button>
+            <button type="button" data-age="60" aria-pressed="true">60 år</button>
+            <button type="button" data-age="80" aria-pressed="false">80 år</button>
+          </div>
+          <div class="mini__rows">
+            <p class="mini__row"><i></i><span>Eksplosiv kraft</span><b data-v="main">—</b></p>
+            <p class="mini__row mini__row--ghost"><i></i><span>Muskelstyrke</span><b data-v="ghost">—</b></p>
+          </div>
+          <p class="mini__note">Modellert nivå i prosent av nivået ved 20–30 år.</p>
+        </div>
+      </div>
+
+      <div class="card__over wrap rise">
+        <p class="card__ey">Over tid</p>
+        <p class="card__tid">Eksplosiviteten begynner å skille lag med maksimal styrke allerede rundt
+           40 år.</p>
+      </div>
+    </article>
+
+    <article class="card" data-s="4" data-ghost="1" style="--c:var(--s4);--cg:var(--s1)" aria-labelledby="c3h">
+      <div class="card__lite"></div>
+      <figure class="card__media">
+        <img src="media/kort-balanse.webp" width="1120" height="560" loading="lazy"
+             style="object-position:50% 50%"
+             alt="Nærbilde av to føtter på kraftplata. Den ene er løftet fra underlaget." decoding="async">
+      </figure>
+      <div class="card__in wrap">
+        <p class="card__kick">Balanse</p>
+        <h3 id="c3h">Hvor godt kan du kontrollere kroppen?</h3>
+        <p class="card__p"><span class="setn" style="--i:0">Balanse er evnen til å holde kontroll — og
+           hente den tilbake når du mister den.</span> <span class="setn" style="--i:1">Den jobber i
+           bakgrunnen i nesten alt du gjør.</span></p>
+        <div class="mini">
+          <svg class="minisvg" viewBox="0 0 300 92" aria-hidden="true"></svg>
+          <div class="mini__chips" role="group" aria-label="Velg alder for kurveutsnittet">
+            <button type="button" data-age="40" aria-pressed="false">40 år</button>
+            <button type="button" data-age="60" aria-pressed="true">60 år</button>
+            <button type="button" data-age="80" aria-pressed="false">80 år</button>
+          </div>
+          <div class="mini__rows">
+            <p class="mini__row"><i></i><span>Balanse*</span><b data-v="main">—</b></p>
+            <p class="mini__row mini__row--ghost"><i></i><span>Muskelmasse</span><b data-v="ghost">—</b></p>
+          </div>
+          <p class="mini__note">Modellert nivå i prosent av nivået ved 20–30 år.
+             * Balansekapasitet — se om datagrunnlaget.</p>
+        </div>
+      </div>
+
+      <div class="card__over wrap rise">
+        <p class="card__ey">Over tid</p>
+        <p class="card__tid">Den egenskapen de færreste tenker på å følge med på.</p>
+      </div>
+    </article>
+
+  </div>
+
+  <p class="k4__bind wrap rise">Tre egenskaper. Ett tall.<br>Det er hele ideen.</p>
+</section>
+
+<!-- ═══════════════ KAPITTEL 5 — SYNLIG FREMGANG ═══════════════ -->
+<section class="k5" id="k5" data-kap="5" aria-labelledby="k5h">
+  <div class="wrap">
+    <h2 id="k5h" class="rise">Når fremgang blir synlig,<br>blir trening morsommere.</h2>
+  </div>
+  <figure class="band">
+    <img src="media/mestring.webp" width="675" height="1200" loading="lazy"
+         alt="En kvinne ler etter å ha fullført en test." decoding="async">
+  </figure>
+  <div class="wrap">
+    <p class="rise">Det er lett å trene i månedsvis uten å vite om det virker.</p>
+    <p class="rise" data-d="1"><span class="setn setn--drop" style="--i:0">Speilet lyver,</span>
+       <span class="setn setn--drop" style="--i:1">vekta svarer på feil spørsmål,</span>
+       <span class="setn setn--drop" style="--i:2">og formen føles forskjellig fra dag til dag.</span></p>
+    <p class="lead rise" data-d="2">En måling gjør fremgangen konkret.</p>
+
+    
+    <p class="fine rise" style="margin-top:26px">Resultatene sier hva som er verdt å følge opp.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ KAPITTEL 6a — VENDEPUNKTET ═══════════════ -->
+<section class="turn" id="turn" data-kap="6" aria-label="Vendepunkt">
+  <div class="bakbilde" aria-hidden="true">
+    <img src="media/bak-vendepunkt.webp" width="820" height="1457" loading="lazy" decoding="async"
+         alt="" style="object-position:50% 38%">
+  </div>
+  <div class="glod glod--over" aria-hidden="true"><i></i><i></i></div>
+  <div class="wrap">
+    <div class="glass">
+      <p class="turn__l rise" data-d="0">Det mest interessante med Fitness Age er ikke den første testen.</p>
+      <p class="turn__l turn__l--mint rise" data-d="2">Det er hva som skjer på den neste.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ KAPITTEL 6b — RETEST ═══════════════ -->
+<section class="k6" id="k6" data-kap="6" data-retest="1" aria-labelledby="k6h">
+  <div class="wrap">
+    <h2 id="k6h" class="rise">Derfor bør du<br>teste igjen.</h2>
+  </div>
+  <figure class="band">
+    <img src="media/resultatsamtale.webp" width="1120" height="488" loading="lazy"
+         alt="En fysioterapeut viser et testresultat på en nettbrett til en mann i 60-årene. Begge smiler, og fysioterapeuten gir tommel opp." decoding="async">
+    <figcaption>Resultatet er verdt en samtale. Det neste er det også.</figcaption>
+  </figure>
+  <div class="wrap">
+    <p class="core rise"><span class="setn" style="--i:0">Første test gir deg et utgangspunkt.</span>
+       <span class="setn" style="--i:1">Neste test viser hva som har skjedd.</span></p>
+
+    <ul class="ticks ticks--brand" id="ticks6">
+      <li style="--i:0"><svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><path d="M7.5 2v11M3 8l4.5 5L12 8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Du ser om treningen faktisk virker.</li>
+      <li style="--i:1"><svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><path d="M7.5 2v11M3 8l4.5 5L12 8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Du følger styrke, eksplosivitet og balanse hver for seg, ikke bare summen.</li>
+      </ul>
+
+    <p class="fine rise">Kroppen trenger tid. Spør senteret ditt om når det passer å teste igjen.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ KAPITTEL 7 — AVSLUTNING ═══════════════ -->
+<section class="end" id="end" data-kap="7" aria-label="Avslutning">
+
+  <div class="end__screen end__1">
+    <div class="wrap">
+      <h2 class="rise">Blir du bedre,<br>blir du yngre.</h2>
+      <figure class="yngre" id="yngre">
+        <p class="yngre__tall"><b id="yngreTall">50</b><span>år</span></p>
+        <div class="yngre__tester" id="yngreTester" aria-hidden="true"><i></i><i></i><i></i></div>
+        <figcaption><span class="merke">Eksempel</span>Bedre resultat gir yngre Fitness Age.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="end__screen end__2">
+    <div class="bakbilde" aria-hidden="true">
+      <img src="media/bak-slutt.webp" width="820" height="1712" loading="lazy" decoding="async"
+           alt="" style="object-position:50% 42%">
+    </div>
+    <div class="wrap">
+      <div class="glass glass--sig">
+        <p class="sig rise" id="sig"><span style="--i:0">Progress</span> <span style="--i:1">feels</span>
+           <span style="--i:2">good.</span></p>
+      </div>
+    </div>
+  </div>
+
+  <figure class="end__photo" id="endPhoto">
+    <img src="media/smil.webp" width="675" height="1200" loading="lazy"
+         alt="Nært portrett av en kvinne som ler etter en test." decoding="async">
+  </figure>
+
+  <div class="cta wrap">
+    
+    <h3 class="rise">Rekorden din står til du slår den.</h3>
+
+    <div class="nivaa rise" data-d="1">
+      <p class="nivaa__sp" id="nivaaSp">Hvor erfaren er du med trening?</p>
+      <div class="nivaa__valg" role="group" aria-labelledby="nivaaSp">
+        <button type="button" data-nivaa="nybegynner" data-uker="5" aria-pressed="true">
+          <b>Nybegynner</b><span>5 uker</span></button>
+        <button type="button" data-nivaa="viderekommen" data-uker="7" aria-pressed="false">
+          <b>Viderekommen</b><span>7 uker</span></button>
+        <button type="button" data-nivaa="proff" data-uker="10" aria-pressed="false">
+          <b>Proff</b><span>10 uker</span></button>
+      </div>
+    </div>
+
+    <button type="button" class="btn" id="btnIcs">
+      Sett en påminnelse om ny test
+      <span class="btn__plus" aria-hidden="true">+</span>
+    </button>
+    <p class="fine">Legger et varsel i kalenderen din. Ingenting lagres hos oss.</p>
+    <p class="ok" id="icsOk" role="status" aria-live="polite"></p>
+
+    <button type="button" class="lnk" id="btnBack">
+      <svg width="15" height="12" viewBox="0 0 15 12" fill="none" aria-hidden="true">
+        <path d="M14 6H1M5 1.5 1 6l4 4.5" stroke="currentColor" stroke-width="1.3"
+              stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Tilbake til resultatet ditt
+    </button>
+  </div>
+
+  <footer class="foot wrap">
+    <span class="foot__logo" role="img" aria-label="Alphatek"><svg viewBox="388 392 1130 300" aria-hidden="true" focusable="false"><rect x="494.44" y="401.24" width="46.02" height="46.03"/><rect x="448.42" y="447.27" width="46.03" height="92.05"/><rect x="540.47" y="447.27" width="46.03" height="92.05"/><polygon points="586.49 539.32 586.49 585.35 448.42 585.35 448.42 539.32 402.39 539.32 402.39 677.39 448.42 677.39 448.42 631.37 586.49 631.37 586.49 677.39 632.52 677.39 632.52 539.32 586.49 539.32"/><path d="M722.61,637.6l-13.6,40h-20.2l49-133.39h20.4L807.4,677.6H786.6l-13.8-40Zm25.2-72.79-19.6,56.79h39.2Z"/><path d="M841.86,678.26h-18.4V544.88h18.4Z"/><path d="M885.06,580.21v10.6c9-8.8,17.59-12.6,29.39-12.6,25.8,0,42.8,20.39,42.8,51.79,0,30.6-16,50.2-41.2,50.2-13,0-23.59-4.6-31-13.6v41.59h-18.4v-128Zm-1,48.39c0,23.4,9.59,36.2,27.39,36.2,17.4,0,27.2-12.8,27.2-35.6s-9.8-35.59-27.2-35.59S884.06,606.4,884.06,628.6Z"/><path d="M992.78,589.81c9.4-8.2,17.19-11.4,28.79-11.4,11.8,0,21.4,4,27.2,11.2,4.6,5.6,6.4,12.39,6.4,23.39v64.6h-18.4V616c0-8.2-1-12.4-4-15.6-3.2-3.59-8.4-5.59-14.8-5.59-16,0-25.19,9.59-25.19,25.79v57h-18.4V544.21h18.4Z"/><path d="M1079.3,613c.8-11.4,3-18.19,7.8-23.59,6.19-7,17.79-11,31.39-11,24,0,37.6,11.4,37.6,31.39v45.4c0,7.6,1,9.2,5.2,9.2a12.09,12.09,0,0,0,4.8-1v14.2a52.74,52.74,0,0,1-12,1.4c-8.8,0-12.8-3.8-14.4-13-9.8,9.8-20.4,14.2-33.4,14.2-18.79,0-31.59-11.6-31.59-28.6,0-15.6,9.6-25.2,29.19-29.2l21.4-4.2c11.6-2.2,14-4,14-10,0-9.4-8.2-15.19-21.2-15.19-9.4,0-16.8,3-19.4,8.19-1.4,2.6-1.8,4.8-2.2,11.8Zm60.39,15a77.42,77.42,0,0,1-11.4,3.6l-18.8,4.4c-11.2,2.6-16.2,7.2-16.2,14.8,0,8.8,7.2,14.8,18,14.8,15.6,0,28.4-11.4,28.4-25.2Z"/><path d="M1222.08,595.6h-17.4v60.6c0,5.6,2.6,8.8,7.2,8.8,2.6,0,5.2-.6,10.2-2.6v15c-8,1.8-11,2.2-15.4,2.2-13.8,0-20.4-7.4-20.4-23.4V595.6h-13V581h13v-30.6h18.4V581h17.4Z"/><path d="M1250.87,633.8c1.4,19.8,11.4,31,28,31,11.4,0,19-5.4,23.4-16.8h17.6c-4.6,20.2-20,32.2-41.4,32.2-27.2,0-46-20.8-46-51s18.39-50.79,45.39-50.79c19.2,0,33.2,10.2,39.6,28.79,2.4,7.2,3.6,15,3.8,26.6Zm51.2-13.4c-.8-17.6-9.6-27.39-24.2-27.39-15,0-25.8,11.19-26.8,27.39Z"/><path d="M1425.72,677.6h-22.4L1369.93,627l-13.8,12.2v38.4h-18.4V544.21h18.4V617.4L1397.52,581h24.4l-39,34.39Z"/></svg></span>
+
+    <nav class="sosialt" aria-label="Alphatek på sosiale medier">
+      <a href="https://www.instagram.com/alphatekofficial" target="_blank" rel="noopener noreferrer"
+         aria-label="Alphatek på Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17.3" cy="6.8" r="1.15"/></svg></a>
+      <a href="https://www.youtube.com/@alphatek8930" target="_blank" rel="noopener noreferrer"
+         aria-label="Alphatek på YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.6a2.6 2.6 0 0 0-1.8-1.85C18.2 5.3 12 5.3 12 5.3s-6.2 0-7.8.45A2.6 2.6 0 0 0 2.4 7.6 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.4 2.6 2.6 0 0 0 1.8 1.85c1.6.45 7.8.45 7.8.45s6.2 0 7.8-.45a2.6 2.6 0 0 0 1.8-1.85A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.4Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.25 9.4v5.2L14.7 12z"/></svg></a>
+      <a href="https://no.linkedin.com/company/alphatek-as" target="_blank" rel="noopener noreferrer"
+         aria-label="Alphatek på LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="7.6" cy="7.8" r="1.4"/><path d="M6.5 10.7h2.2v7H6.5zM11 10.7h2.1v1a2.7 2.7 0 0 1 2.35-1.2c1.95 0 2.95 1.2 2.95 3.35v3.85h-2.2v-3.5c0-1-.3-1.7-1.3-1.7s-1.65.7-1.65 1.75v3.45H11z"/></svg></a>
+    </nav>
+
+    <p class="foot__row">
+      <button type="button" id="footMethod">Om datagrunnlaget</button>
+      <span class="todo" title="Lenka finnes ikke ennå. Settes ved publisering.">Personvern</span>
+    </p>
+  </footer>
+  <div class="wrap"><p class="utkast" role="note">Utkast til gjennomgang. Tall og
+     beskrivelser i denne versjonen er ikke endelig faglig godkjent.</p></div>
+
+
+
+</section>
+
+<script>
+(function(){
+"use strict";
+
+/* ═══ SPORING — hendelseslaget ════════════════════════════
+   Hendelsene i §12 legges på window.dataLayer og ingenting annet.
+   Ingen SDK, ingen tredjepart, ingen personlige felt. Hvilket
+   verktøy som skal lese dem er ikke bestemt, og til det er det,
+   er dette det ærligste stedet å legge dem.
+   ?debug=1 skriver dem også i konsollen.                      */
+var T_START = performance.now();
+var SPORT = {};
+var DEBUG = /[?&]debug\b/.test(location.search);
+
+function spor(navn, felt){
+  var p = Object.assign({event:navn}, felt || {});
+  (window.dataLayer = window.dataLayer || []).push(p);
+  if(DEBUG) console.info("[analyse]", p);
+}
+/* én gang per nøkkel. Nøkkelen er navnet om ikke annet er sagt —
+   chapter_view trenger én per kapittel, ikke én i alt. */
+function sporEn(navn, felt, nokkel){
+  var k = nokkel || navn;
+  if(SPORT[k]) return;
+  SPORT[k] = 1;
+  spor(navn, felt);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SPRÅK — norsk og engelsk i samme fil
+   ═══════════════════════════════════════════════════════════
+   Ordboka er nøklet på den norske kildeteksten, ikke på id-er.
+   Hvorfor: siden er én fil uten byggesteg, og med id-er måtte hver
+   eneste streng fått et attributt som ingen kan se om er riktig.
+   Med kildetekst som nøkkel er en manglende oversettelse synlig med
+   én gang — teksten står på norsk — og `?lang=en&debug=1` skriver ut
+   nøyaktig hvilke strenger som mangler. Ulempen er at samme norske
+   streng to steder må ha samme engelske. Det er den ulempen vi vil ha.
+
+   Alt som bygges av JS går gjennom t(). Alt som står i HTML fanges av
+   tekstnodesamleren under, som kjører HELT til slutt — etter at
+   grafen, kortene, tabellen og aria-etikettene er satt.            */
+
+var ORDBOK = {
+ "Eksempel":
+   "Example",
+ "Pause":
+   "Pause",
+ "Spill av":
+   "Play",
+ "Slik blir sammenligningen til et tall: ligger resultatet midt på treet for din gruppe, blir Fitness Age lik alderen din. Er det bedre, trekkes det fra år. Er det svakere, legges det til år — og der er det et tak:":
+   "This is how the comparison becomes a number: if your result sits in the middle for your group, your Fitness Age equals your age. If it is better, years are subtracted. If it is weaker, years are added — and there is a ceiling on that:",
+ "et svakt resultat kan aldri legge til mer enn fem år.":
+   "a weak result can never add more than five years.",
+ "at tre tester flytter tallet fem år er en påstand om størrelsesorden":
+   "three tests moving the number by five years is a claim about magnitude",
+ "som ingen fagperson har godkjent. Trinnene står som én liste,":
+   "that no specialist has approved. The steps sit as one list,",
+ "Bedre resultat gir yngre Fitness Age.":
+   "A better result gives you a younger Fitness Age.",
+ "En kvinne balanserer på ett bein på kraftplata. Skjermen ved siden av viser balansetiden.":
+   "A woman balancing on one leg on the force plate. The screen beside her shows her balance time.",
+ "En kvinne drar i et håndtak festet til kraftplata. Skjermen bak henne viser 123 kilo.":
+   "A woman pulling a handle attached to the force plate. The screen behind her shows 123 kilos.",
+ "En kvinne i lufta over en lysende grønn ring på kraftplata. Skjermen viser hopphøyden.":
+   "A woman airborne above a glowing green ring on the force plate. The screen shows her jump height.",
+ "Nærbilde av to føtter på kraftplata. Den ene er løftet fra underlaget.":
+   "Close-up of two feet on the force plate. One is lifted off the surface.",
+ "Kurvene er ikke Alphateks egne data. De er hentet fra forskningslitteraturen om hvordan muskelmasse, styrke, eksplosiv kraft og balanse endrer seg med alder, og satt sammen fra mønstre som går igjen der. De kommer ikke fra én enkelt studie som har målt alle fire på de samme menneskene.":
+   "The curves are not Alphatek's own data. They are drawn from the research literature on how muscle mass, strength, explosive power and balance change with age, and assembled from patterns that recur there. They do not come from one single study that measured all four in the same people.",
+ "De står på siden av én grunn: å vise hvorfor det er verdt å måle disse fire egenskapene hver for seg. Det er noe annet enn å vise hvordan tallet ditt regnes ut.":
+   "They are on this page for one reason: to show why it is worth measuring these four qualities separately. That is a different thing from showing how your number is calculated.",
+ "Hvor tallet ditt kommer fra":
+   "Where your number comes from",
+ "Fitness Age regnes ut ved å sammenligne testresultatene dine med målinger samlet inn fra mange andre. Sammenligningen er ikke mot alle — den er mot folk som ligner deg, og den tar hensyn til høyde, vekt, alder, kjønn og hvordan øvelsen ble utført.":
+   "Fitness Age is calculated by comparing your test results with measurements collected from many other people. The comparison is not against everyone — it is against people similar to you, and it accounts for height, weight, age, sex and how the exercise was performed.",
+ "Det er derfor tallet betyr noe. 300 watt alene sier lite. 300 watt sammenlignet med det som er typisk for noen med din kroppsstørrelse og alder, sier noe.":
+   "That is why the number means something. 300 watts on its own says little. 300 watts compared with what is typical for someone of your body size and age says something.",
+ "Det er ikke en rangering. Sammenligningen gir tallet en skala; den plasserer deg ikke på en liste. Siden viser deg aldri hvordan du ligger an mot andre medlemmer, og motstanderen din er ditt eget forrige resultat.":
+   "It is not a ranking. The comparison gives the number a scale; it does not place you on a list. This page never shows you how you compare with other members, and your opponent is your own previous result.",
+ "Fitness Age gjør styrke, eksplosivitet og balanse enklere å forstå.":
+   "Fitness Age makes strength, power and balance easier to understand.",
+ "Test igjen senere, og se om treningen virker.":
+   "Test again later and see whether your training is working.",
+ "Muskelmasse, styrke, eksplosivitet og balanse utvikler seg forskjellig gjennom livet.":
+   "Muscle mass, strength, power and balance change differently through life.",
+ "Det er derfor Fitness Age ser på mer enn én egenskap.":
+   "That is why Fitness Age looks at more than one quality.",
+ "Styrke er kraften kroppen klarer å lage.":
+   "Strength is the force your body can produce.",
+ "Den er med hver gang du løfter, bærer, skyver eller reiser deg fra en stol.":
+   "It is there every time you lift, carry, push or stand up from a chair.",
+ "Eksplosivitet er evnen til å utvikle kraft raskt.":
+   "Power is the ability to produce force quickly.",
+ "Det er forskjellen på å klare å reise seg, og å reise seg kjapt.":
+   "It is the difference between managing to stand up, and standing up fast.",
+ "Balanse er evnen til å holde kontroll — og hente den tilbake når du mister den.":
+   "Balance is the ability to keep control — and to get it back when you lose it.",
+ "Den jobber i bakgrunnen i nesten alt du gjør.":
+   "It works in the background in almost everything you do.",
+ "Første test gir deg et utgangspunkt.":
+   "The first test gives you a starting point.",
+ "Neste test viser hva som har skjedd.":
+   "The next test shows what has changed.",
+ "Resultatene sier hva som er verdt å følge opp.":
+   "The results say what is worth following up.",
+ "og":
+   "and",
+ "En fysioterapeut viser et testresultat på en nettbrett til en mann i 60-årene. Begge smiler, og fysioterapeuten gir tommel opp.":
+   "A physiotherapist shows a test result on a tablet to a man in his sixties. Both are smiling, and the physiotherapist gives a thumbs up.",
+ "Resultatet er verdt en samtale. Det neste er det også.":
+   "The result is worth a conversation. So is the next one.",
+ ", øverst i skriptet.":
+   ", at the top of the script.",
+ "Hvor erfaren er du med trening?":
+   "How experienced are you with training?",
+ "Nybegynner":
+   "Beginner",
+ "Viderekommen":
+   "Intermediate",
+ "Proff":
+   "Advanced",
+ "5 uker":
+   "5 weeks",
+ "7 uker":
+   "7 weeks",
+ "10 uker":
+   "10 weeks",
+ "Mye å holde styr på.":
+   "A lot to keep track of.",
+ "Fitness Age samler det i ett tall du husker.":
+   "Fitness Age gathers it into one number you remember.",
+ "Ett tall forteller ikke alt. Men det gjør utviklingen lettere å følge.":
+   "One number does not tell you everything. But it makes the change easier to follow.",
+ "Kurvene viser et gjennomsnitt.":
+   "The curves show an average.",
+ "Ikke deg.":
+   "Not you.",
+ "Alle fire egenskapene kan trenes — også de som faller raskest.":
+   "All four qualities can be trained — including the ones that fall fastest.",
+ "Samme kurver som over. Trykk på en alder.":
+   "Same curves as above. Tap an age.",
+ "Å ha musklene i behold er ikke det samme som å ha kraften.":
+   "Keeping the muscle is not the same as keeping the force.",
+ "Den egenskapen de færreste tenker på å følge med på.":
+   "The quality fewest people think to keep an eye on.",
+ "Kroppen trenger tid. Spør senteret ditt om når det passer å teste igjen.":
+   "The body needs time. Ask your gym when it makes sense to test again.",
+ "Bla ned":
+   "Scroll down",
+ "«Norsk teknologi» og «utviklet i Norge» er påstander jeg har skrevet, ikke fått.":
+   "The claims \"Norsk teknologi\" and \"utviklet i Norge\" are mine, not given to me.",
+ "til fire tokens fra Alphateks designsystem — gray-09, gold-06, purple-light, blue-10. De to gamle (fiolett og magenta) fantes ikke i systemet, og de kollapset til ΔE 1,2 for rødblindhet.":
+   "with four tokens from Alphatek's design system — gray-09, gold-06, purple-light, blue-10. The two old ones (violet and magenta) did not exist in the system, and they collapsed to delta-E 1.2 for red-blindness.",
+ "Kilo.":
+   "Kilos.",
+ "Centimeter.":
+   "Centimetres.",
+ "Sekunder.":
+   "Seconds.",
+ "Watt.":
+   "Watts.",
+ "Det er lett å trene i månedsvis uten å vite om det virker.":
+   "It is easy to train for months without knowing whether it works.",
+ "Speilet lyver,":
+   "The mirror lies,",
+ "vekta svarer på feil spørsmål,":
+   "the scales answer the wrong question,",
+ "og formen føles forskjellig fra dag til dag.":
+   "and your form shifts from day to day.",
+ "Rekorden din står til du slår den.":
+   "Your record stands until you beat it.",
+ "100 %":
+   "100%",
+ "Fitness Age — resultatet ditt er startstreken":
+   "Fitness Age — your result is the starting line",
+ "Resultatet ditt":
+   "Your result",
+ "er startstreken.":
+   "is the starting line.",
+ "Resultatet ditt<br>er startstreken.":
+   "Your result<br>is the starting line.",
+ "Bla ned":
+   "Scroll down",
+ "Ett tall.":
+   "One number.",
+ "En tydelig retning.":
+   "One clear direction.",
+ "Ett tall.<br>En tydelig retning.":
+   "One number.<br>One clear direction.",
+ "Animasjon av en Fitness Age-resultatside. Ett hovedtall øverst, og under det tre delmålinger: hopp, drag og balanse.":
+   "Animation of a Fitness Age result page. One main number at the top, and three sub-measurements below it: jump, pull and balance.",
+ "Eksempel på en resultatside. Tallene er ikke dine.":
+   "Example of a result page. The numbers are not yours.",
+ "Kroppen eldes":
+   "The body does not age",
+ "ikke på én måte.":
+   "in just one way.",
+ "Kroppen eldes<br>ikke på én måte.":
+   "The body does not age<br>in just one way.",
+ "Fysisk kapasitet fra 20 til 100 år":
+   "Physical capacity from 20 to 100 years",
+ "Fire modellerte kurver som viser relativ fysisk kapasitet i prosent av nivået ved 20 til 30 år. Muskelmasse faller minst, deretter muskelstyrke, så eksplosiv kraft. Balanse faller mest. Kurvene starter samlet på 100 prosent og vifter fra hverandre med økende alder. Full tabell er tilgjengelig under grafen.":
+   "Four modelled curves showing relative physical capacity as a percentage of the level at 20 to 30 years. Muscle mass falls least, then muscle strength, then explosive power. Balance falls most. The curves start together at 100 percent and fan apart as age increases. A full table is available below the graph.",
+ "Fire kurver over fysisk kapasitet fra 20 til 100 år. Muskelmasse faller minst, balanse mest.":
+   "Four curves of physical capacity from 20 to 100 years. Muscle mass falls least, balance most.",
+ "alder":
+   "age",
+ "EKSTRAPOLERT":
+   "EXTRAPOLATED",
+ "Velg alder for å lese av kurvene":
+   "Choose an age to read off the curves",
+ "år":
+   "years",
+ "Kurver — trykk for å løfte fram én":
+   "Curves — tap to bring one forward",
+ "Muskelmasse":
+   "Muscle mass",
+ "Muskelstyrke":
+   "Muscle strength",
+ "Eksplosiv kraft":
+   "Explosive power",
+ "Balanse*":
+   "Balance*",
+ "Dra i linjen":
+   "Drag the line",
+ "Muskelmasse.":
+   "Muscle mass.",
+ "Den holder seg lengst. Ved 80 år er det meste fortsatt der.":
+   "It holds up longest. At 80, most of it is still there.",
+ "Muskelstyrke.":
+   "Muscle strength.",
+ "Kraften faller raskere enn massen. Det er ikke det samme.":
+   "Force falls faster than mass. They are not the same thing.",
+ "Eksplosiv kraft.":
+   "Explosive power.",
+ "Hvor raskt du klarer å bruke kraften, faller raskest av alt.":
+   "How quickly you can use your force falls fastest of all.",
+ "Balanse.":
+   "Balance.",
+ "Den egenskapen som endrer seg mest — og den som er lettest å overse.":
+   "The quality that changes most — and the easiest one to overlook.",
+ "Eksplosiv kraft begynner å skille seg fra":
+   "Explosive power starts to separate from",
+ "Én enkelt måling gir ikke hele bildet. Derfor ser Fitness Age på":
+   "A single measurement does not give the whole picture. That is why Fitness Age looks at",
+ "av fysisk kapasitet.":
+   "of physical capacity.",
+ "Nå er den din.":
+   "Now it is yours.",
+ "Dra i linjen for å se verdiene ved en hvilken som helst alder.":
+   "Drag the line to see the values at any age.",
+ "Kurvene viser modellerte, typiske utviklingstrekk basert på forskningslitteratur. De beskriver befolkningsgjennomsnitt, ikke hva som er mulig for ett individ.":
+   "The curves show modelled, typical patterns of change based on the research literature. They describe population averages, not what is possible for one individual.",
+ "Om datagrunnlaget":
+   "About the data",
+ "Lukk":
+   "Close",
+ "Vis som tabell":
+   "Show as table",
+ "Skjul tabellen":
+   "Hide the table",
+ "Hva kurvene er":
+   "What the curves are",
+ "Hva de beskriver":
+   "What they describe",
+ "Typiske utviklingstrekk i en befolkning. Ikke en grense for hva kroppen kan, ikke en prognose for deg, og ikke en fasit for hva som skjer hvis du trener.":
+   "Typical patterns of change in a population. Not a limit on what the body can do, not a forecast for you, and not a fixed answer for what happens if you train.",
+ "Nivået 100 %":
+   "The 100% level",
+ "Alt er regnet relativt til nivået rundt 20–30 år, som er satt til 100 %. Det er et sammenligningspunkt, ikke et mål.":
+   "Everything is calculated relative to the level at around 20–30 years, which is set to 100%. It is a point of comparison, not a target.",
+ "Segmentet fra 90 til 100 år":
+   "The segment from 90 to 100 years",
+ "Datagrunnlaget for de eldste aldersgruppene er tynt. Den delen av kurvene er ekstrapolert og tegnet med stiplet linje. Den skal leses som en retning, ikke som et tall.":
+   "The data for the oldest age groups is thin. That part of the curves is extrapolated and drawn with a dashed line. It should be read as a direction, not as a number.",
+ "Om «eksplosiv kraft»":
+   "About \"explosive power\"",
+ "Kurven representerer den raske enden av kraftutvikling — i litteraturen omtalt som":
+   "The curve represents the fast end of force production — described in the literature as",
+ "(RFD) og eksplosiv kapasitet. Vi bruker «eksplosiv kraft» på resten av siden fordi det beskriver det samme uten å kreve forkunnskaper.":
+   "(RFD) and explosive capacity. The rest of this page says \"explosive power\" because it describes the same thing without requiring prior knowledge.",
+ "Kurven representerer den raske enden av kraftutvikling — i litteraturen omtalt som <i>rate of force development</i> (RFD) og eksplosiv kapasitet. Vi bruker «eksplosiv kraft» på resten av siden fordi det beskriver det samme uten å kreve forkunnskaper.":
+   "The curve represents the fast end of force production — described in the literature as <i>rate of force development</i> (RFD) and explosive capacity. The rest of this page says \"explosive power\" because it describes the same thing without requiring prior knowledge.",
+ "Om balansekurven *":
+   "About the balance curve *",
+ "Balansekurven er modellert med balansekapasitet uttrykt som tid i ettbeinsstående med lukkede øyne, relativt til unge voksne. Andre balansetester, inkludert kraftplatemålinger, kan gi en annen kurve. Kurven sier altså ikke at Alphateks balansescore faller nøyaktig slik.":
+   "The balance curve is modelled with balance capacity expressed as time in single-leg stance with eyes closed, relative to young adults. Other balance tests, including force plate measurements, can give a different curve. So the curve does not say that Alphatek's balance score falls in exactly this way.",
+ "Hva grafen ikke er":
+   "What the graph is not",
+ "Den er ikke en validering av Fitness Age-algoritmen. Den forklarer hvorfor vi måler flere egenskaper — ikke hvor godt vi måler dem.":
+   "It is not a validation of the Fitness Age algorithm. It explains why several qualities are measured — not how well they are measured.",
+ "Om trening":
+   "About training",
+ "Trening kan påvirke alle fire egenskapene. Vi påstår ikke at trening opphever aldersrelatert endring.":
+   "Training can affect all four qualities. This is not a claim that training cancels age-related change.",
+ "Relativ fysisk kapasitet i prosent av nivået ved 20–30 år. Modellerte verdier. Radene 90 og 100 år er ekstrapolert.":
+   "Relative physical capacity as a percentage of the level at 20–30 years. Modelled values. The 90 and 100 year rows are extrapolated.",
+ "Alder":
+   "Age",
+ "Masse":
+   "Mass",
+ "Styrke":
+   "Strength",
+ "Eksplosiv":
+   "Power",
+ "Tre egenskaper.":
+   "Three qualities.",
+ "Tre deler av historien.":
+   "Three parts of the story.",
+ "Tre egenskaper.<br>Tre deler av historien.":
+   "Three qualities.<br>Three parts of the story.",
+ "Velg alder for kurveutsnittet":
+   "Choose an age for the curve extract",
+ "40 år":
+   "40 years",
+ "60 år":
+   "60 years",
+ "80 år":
+   "80 years",
+ "Over tid":
+   "Over time",
+ "Modellert nivå i prosent av nivået ved 20–30 år.":
+   "Modelled level as a percentage of the level at 20–30 years.",
+ "20 år":
+   "20 years",
+ "100 år":
+   "100 years",
+ "Hvor mye kraft kan du produsere?":
+   "How much force can you produce?",
+ "Eksplosivitet":
+   "Power",
+ "Hvor raskt kan du bruke kraften din?":
+   "How quickly can you use your force?",
+ "Eksplosiviteten begynner å skille lag med maksimal styrke allerede rundt 40 år.":
+   "Power starts to part ways with maximum strength as early as around age 40.",
+ "Balanse":
+   "Balance",
+ "Hvor godt kan du kontrollere kroppen?":
+   "How well can you control your body?",
+ "Modellert nivå i prosent av nivået ved 20–30 år. * Balansekapasitet — se om datagrunnlaget.":
+   "Modelled level as a percentage of the level at 20–30 years. * Balance capacity — see about the data.",
+ "Tre egenskaper. Ett tall.":
+   "Three qualities. One number.",
+ "Det er hele ideen.":
+   "That is the whole idea.",
+ "Tre egenskaper. Ett tall.<br>Det er hele ideen.":
+   "Three qualities. One number.<br>That is the whole idea.",
+ "Når fremgang blir synlig,":
+   "When progress becomes visible,",
+ "blir trening morsommere.":
+   "training gets more fun.",
+ "Når fremgang blir synlig,<br>blir trening morsommere.":
+   "When progress becomes visible,<br>training gets more fun.",
+ "En kvinne ler etter å ha fullført en test.":
+   "A woman laughing after finishing a test.",
+ "En måling gjør fremgangen konkret.":
+   "A measurement makes progress concrete.",
+ "Vendepunkt":
+   "Turning point",
+ "Det mest interessante med Fitness Age er ikke den første testen.":
+   "The most interesting thing about Fitness Age is not the first test.",
+ "Det er hva som skjer på den neste.":
+   "It is what happens on the next one.",
+ "Derfor bør du":
+   "This is why you",
+ "teste igjen.":
+   "should test again.",
+ "Derfor bør du<br>teste igjen.":
+   "This is why you<br>should test again.",
+ "Du ser om treningen faktisk virker.":
+   "You see whether your training is actually working.",
+ "Du følger styrke, eksplosivitet og balanse hver for seg, ikke bare summen.":
+   "You follow strength, power and balance separately, not just the total.",
+ "Avslutning":
+   "Ending",
+ "Blir du bedre,":
+   "Get better,",
+ "blir du yngre.":
+   "and your Fitness Age gets younger.",
+ "Blir du bedre,<br>blir du yngre.":
+   "Get better,<br>and your Fitness Age gets younger.",
+ "Test igjen.":
+   "Test again.",
+ "Følg utviklingen.":
+   "Track the change.",
+ "Kjenn at treningen virker.":
+   "Feel that your training is working.",
+ "Nært portrett av en kvinne som ler etter en test.":
+   "Close portrait of a woman laughing after a test.",
+ "Sett en påminnelse om ny test":
+   "Set a reminder for a new test",
+ "Legger et varsel i kalenderen din. Ingenting lagres hos oss.":
+   "Adds an alert to your calendar. Nothing is stored with us.",
+ "Påminnelsen er lastet ned. Åpne den for å legge den i kalenderen. Datoen er {dato}.":
+   "The reminder has been downloaded. Open it to add it to your calendar. The date is {date}.",
+ "Kalenderfila kunne ikke lages i denne nettleseren. Skriv datoen ned i stedet: {dato}.":
+   "The calendar file could not be created in this browser. Write the date down instead: {date}.",
+ "Tilbake til resultatet ditt":
+   "Back to your result",
+ "Personvern":
+   "Privacy",
+ "Lenka finnes ikke ennå. Settes ved publisering.":
+   "The link does not exist yet. To be set at publication.",
+ "Ny Fitness Age-test":
+   "New Fitness Age test",
+ "Rekorden din er fra forrige test. Nå kan du slå den.":
+   "Your record is from your last test. Now you can beat it.",
+ "-//Alphatek//Fitness Age//NO":
+   "-//Alphatek//Fitness Age//EN",
+ "fitness-age-ny-test.ics":
+   "fitness-age-new-test.ics",
+ "Alphatek på sosiale medier":
+   "Alphatek on social media",
+ "Alphatek på Instagram":
+   "Alphatek on Instagram",
+ "Alphatek på YouTube":
+   "Alphatek on YouTube",
+ "Alphatek på LinkedIn":
+   "Alphatek on LinkedIn",
+ "Språk / Language":
+   "Språk / Language",
+ "10 uker":
+   "10 weeks",
+ "på URL-en for å se dem i konsollen. E1 hører til resultatsiden og ligger utenfor denne fila.":
+   "to the URL to see them in the console. E1 belongs to the result page and sits outside this file.",
+ "Datoen er":
+   "The date is",
+ "Kalenderfila kunne ikke lages i denne nettleseren. Skriv datoen ned i stedet:":
+   "The calendar file could not be created in this browser. Write the date down instead:",
+ "Påminnelsen er lastet ned. Åpne den for å legge den i kalenderen.":
+   "The reminder has been downloaded. Open it to add it to your calendar.",
+};
+
+var SPRAK = "nb";
+/* Strenger som er like i begge språk, og som derfor ikke er mangler:
+   tall, prosentverdier satt av JS, produktnavn, kodenavn, og teksten
+   som bare finnes i den norske versjonen. */
+var LIKE_I_BEGGE = [/^[\d\s%*.,–—+-]+$/, /^(NO|EN|Alphatek|Fitness Age|Progress|feels|good\.|Progress feels good\.)$/,
+  /^(RETEST|TRINN|window\.dataLayer|\?debug=1|rate of force development)$/,
+  /^(Norsk teknologi|Alphatek er et norsk selskap\. Fitness Age er utviklet i Norge\.|Språk \/ Language)$/];
+
+function t(s){
+  if(SPRAK !== "en") return s;
+  const e = ORDBOK[s];
+  if(e === undefined){
+    if(DEBUG && !LIKE_I_BEGGE.some(r=>r.test(s))) console.warn("[språk] mangler:", JSON.stringify(s));
+    return s;
+  }
+  return e;
+}
+/* prosent skrives «91 %» på norsk og «91%» på engelsk */
+function pct(v){ return SPRAK === "en" ? Math.round(v) + "%" : Math.round(v) + " %"; }
+function aarTekst(a){ return SPRAK === "en" ? a + " years" : a + " år"; }
+
+/* ═══ DATA ═══════════════════════════════════════════════ */
+const AGES = [20,30,40,50,60,70,80,90,100];
+const SERIES = [
+  {id:1, navn:"Muskelmasse",     y:[100,100, 99, 96, 91, 85, 77, 67, 56]},
+  {id:2, navn:"Muskelstyrke",    y:[100,100, 98, 92, 83, 71, 55, 38, 25]},
+  {id:3, navn:"Eksplosiv kraft", y:[100, 98, 93, 82, 69, 53, 37, 24, 15]},
+  {id:4, navn:"Balanse*",        y:[100, 96, 90, 78, 62, 41, 22, 10,  4]}
+];
+
+/* ═══ MONOTON KUBISK INTERPOLASJON (Fritsch–Carlson) ══════
+   Vanlig spline overskyter mellom knekkpunktene og lager
+   bølger som ser ut som ekte funn. De er det ikke.        */
+function pchip(xs, ys){
+  const n = xs.length, h = [], d = [];
+  for(let i=0;i<n-1;i++){ h[i]=xs[i+1]-xs[i]; d[i]=(ys[i+1]-ys[i])/h[i]; }
+  const m = new Array(n);
+  for(let i=1;i<n-1;i++){
+    if(d[i-1]*d[i] <= 0){ m[i]=0; }
+    else{
+      const w1 = 2*h[i]+h[i-1], w2 = h[i]+2*h[i-1];
+      m[i] = (w1+w2)/(w1/d[i-1] + w2/d[i]);
+    }
+  }
+  const endp = (h0,h1,d0,d1)=>{
+    let v = ((2*h0+h1)*d0 - h0*d1)/(h0+h1);
+    if(v*d0 <= 0) v = 0;
+    else if(d0*d1 <= 0 && Math.abs(v) > Math.abs(3*d0)) v = 3*d0;
+    return v;
+  };
+  m[0]   = endp(h[0], h[1], d[0], d[1]);
+  m[n-1] = endp(h[n-2], h[n-3], d[n-2], d[n-3]);
+
+  return function(x){
+    let i = n-2;
+    for(let k=0;k<n-1;k++){ if(x <= xs[k+1]){ i=k; break; } }
+    const t=(x-xs[i])/h[i], t2=t*t, t3=t2*t;
+    return (2*t3-3*t2+1)*ys[i] + (t3-2*t2+t)*h[i]*m[i]
+         + (-2*t3+3*t2)*ys[i+1] + (t3-t2)*h[i]*m[i+1];
+  };
+}
+
+/* oppslagstabell: én verdi per hele år, 20–100.
+   Grafen og avlesningen leser fra samme kilde. */
+SERIES.forEach(s=>{
+  const f = pchip(AGES, s.y);
+  s.lut = [];
+  for(let a=20;a<=100;a++) s.lut.push(f(a));
+});
+const val = (s,a)=> s.lut[Math.round(a)-20];
+
+/* ═══ GEOMETRI ═══════════════════════════════════════════ */
+const VB={w:360,h:250}, PAD={l:34,r:16,t:20,b:30};
+const X0=PAD.l, X1=VB.w-PAD.r, Y0=PAD.t, Y1=VB.h-PAD.b;
+const xOf = a => X0 + (a-20)/80*(X1-X0);
+const yOf = v => Y1 - v/100*(Y1-Y0);
+
+const $ = id => document.getElementById(id);
+
+/* Rolig versjon: systeminnstilling, eller ?rolig=1 for demo. */
+const reduced = { matches:
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+  /[?&]rolig\b/.test(location.search) };
+if(reduced.matches) document.documentElement.classList.add("rolig");
+
+/* ── rutenett og akser ── */
+(function(){
+  let g="", ax="";
+  [0,50,100].forEach(v=>{
+    const y=yOf(v);
+    g += `<line x1="${X0}" y1="${y}" x2="${X1}" y2="${y}"/>`;
+    ax += `<text class="ylab" x="${X0-8}" y="${y+4}" text-anchor="end">${v}%</text>`;
+  });
+  [20,40,60,80,100].forEach(a=>{
+    ax += `<text x="${xOf(a)}" y="${Y1+19}" text-anchor="middle">${a}</text>`;
+  });
+  ax += `<text x="${(X1+X0)/2}" y="${Y1+30}" text-anchor="middle" opacity=".72">alder</text>`;
+  // 90–100 er ekstrapolert. Merkes med tekst, ikke bare med strekmønsteret.
+  ax += `<g id="extrap" class="extrap">
+      <line x1="${xOf(90)}" y1="${Y0-9}" x2="${xOf(90)}" y2="${Y1+2}"
+            stroke="rgba(255,255,255,.14)" stroke-dasharray="2 3"/>
+      <text x="${xOf(100)}" y="${Y0-13}" text-anchor="end" font-size="9.5"
+            letter-spacing=".06em">EKSTRAPOLERT</text></g>`;
+  $("grid").innerHTML=g; $("axis").innerHTML=ax;
+})();
+
+/* ── kurvebaner: hovedstrekk 20–90, stiplet hale 90–100 ── */
+function pathFor(s, a0, a1){
+  let d="";
+  for(let a=a0;a<=a1;a++) d += (a===a0?"M":"L") + xOf(a).toFixed(2) + " " + yOf(val(s,a)).toFixed(2);
+  return d;
+}
+SERIES.forEach(s=>{
+  const main=$("p"+s.id), tail=$("t"+s.id);
+  main.setAttribute("d", pathFor(s,20,90));
+  tail.setAttribute("d", pathFor(s,90,100));
+  const L = main.getTotalLength();
+  main.style.setProperty("--len", L);
+  main.style.strokeDasharray = L;
+  main.style.strokeDashoffset = L;
+  // Halen animeres med opasitet, ikke med dasharray — ellers
+  // spiser draw-animasjonen den stiplete streken som markerer
+  // at 90–100 år er ekstrapolert.
+  s.el=main; s.tl=tail;
+});
+
+/* ── flate mellom styrke og balanse (vises ved 60 år) ── */
+(function(){
+  const s2=SERIES[1], s4=SERIES[3];
+  let d="";
+  for(let a=20;a<=100;a++) d += (a===20?"M":"L") + xOf(a).toFixed(2)+" "+yOf(val(s2,a)).toFixed(2);
+  for(let a=100;a>=20;a--) d += "L" + xOf(a).toFixed(2)+" "+yOf(val(s4,a)).toFixed(2);
+  $("gapfill").setAttribute("d", d+"Z");
+})();
+
+/* ── navnelapper: lander der pennen stopper, ved 90 år ──
+   Ytre <g> bærer plasseringen som attributt, indre <g> bærer
+   CSS-animasjonen. Ellers overstyrer CSS-transform attributtet. */
+(function(){
+  let html="";
+  SERIES.forEach(s=>{
+    // Under endepunktet, ikke over: kurvene faller monotont, så
+    // området rett under pennespissen er garantert fritt for
+    // kurvens eget strøk. Knockout-kant tar de andre kurvene.
+    const x = xOf(90), y = yOf(val(s,90)) + 15;
+    html += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})">
+      <g class="tag" id="tag${s.id}"><text text-anchor="end" fill="var(--s${s.id})">${s.navn}</text></g></g>`;
+  });
+  $("tags").innerHTML=html;
+})();
+
+/* ── markørens statiske deler ── */
+$("mline").setAttribute("y1", Y0-4);
+$("mline").setAttribute("y2", Y1+4);
+$("mknob").setAttribute("x", -13);
+$("mknob").setAttribute("y", Y1-2);   // rir på 0 %-linja, klar av aksetallene
+$("hit").setAttribute("x", X0-14);
+$("hit").setAttribute("y", Y0-10);
+$("hit").setAttribute("width", (X1-X0)+28);
+$("hit").setAttribute("height", (Y1-Y0)+34);
+
+/* ═══ TILSTAND ═══════════════════════════════════════════ */
+let age = 60, step = 0, iso = 0, drawn = new Set(), glideRAF = 0;
+
+const AMBIENT = {0:"#C5C5C7",1:"#C5C5C7",2:"#B77B22",3:"#E4CCFF",4:"#4C8FF1",5:"#85FFB6"};
+
+const CAPS = {
+  1:["Muskelmasse.","Den holder seg lengst. Ved 80 år er det meste fortsatt der."],
+  2:["Muskelstyrke.","Kraften faller raskere enn massen. Det er ikke det samme."],
+  3:["Eksplosiv kraft.","Hvor raskt du klarer å bruke kraften, faller raskest av alt."],
+  4:["Balanse.","Den egenskapen som endrer seg mest — og den som er lettest å overse."],
+  5:["Nå er den din.","Dra i linjen for å se verdiene ved en hvilken som helst alder."]
+};
+
+/* prikkerad */
+(function(){ let h=""; for(let i=1;i<=5;i++) h+="<i></i>"; $("dots").innerHTML=h; })();
+const dotEls = [...$("dots").children];
+
+/* Noder applyStep bruker på hvert stegskifte. Spurt på nytt hver gang lå
+   de fire querySelectorAll-kallene inne i en IO-callback som fyrer midt
+   i scrollen. Alle finnes ved init. */
+const tagEls = [...document.querySelectorAll(".tag")];
+const rowEls = [...document.querySelectorAll(".rows .r")];
+const stepEls = {};
+document.querySelectorAll(".step").forEach(el=> stepEls[el.dataset.step] = el);
+
+/* ═══ TEGNING AV AVLESNING ═══════════════════════════════ */
+/* Skrives fra render(). Hver skriving invaliderer tilgjengelighetstreet,
+   så den skal skje én gang per hele år, ikke én gang per frame. */
+function syncAria(a){
+  const h = $("hit");
+  if(!h) return;
+  h.setAttribute("aria-valuenow", a);
+  h.setAttribute("aria-valuetext", aarTekst(a));
+}
+const rAge=$("rAge"), vEl=[null,$("v1"),$("v2"),$("v3"),$("v4")],
+      dEl=[null,$("d1"),$("d2"),$("d3"),$("d4")], marker=$("marker");
+
+/* Alt som ligger på markørens faste basis (alder 20) er konstant, og ble
+   før skrevet på nytt hver frame: åtte identiske setAttribute som hver
+   markerte SVG-noden skitten. Settes én gang her. */
+const mlineEl=$("mline"), mringEl=$("mring"), mknobEl=$("mknob");
+mlineEl.setAttribute("x1", X0); mlineEl.setAttribute("x2", X0);
+mringEl.setAttribute("cx", X0); mknobEl.setAttribute("x", X0-13);
+SERIES.forEach(s=> dEl[s.id].setAttribute("cx", X0));
+
+/* render er en ren funksjon av Math.round(age). Under en 620 ms glide
+   kalles den ~37 ganger men gir maks 20 ulike bilder; under et dra én
+   gang per frame selv når fingeren ikke har flyttet seg et helt år.
+   tving=true brukes der siste frame skal landes uansett, og ved
+   språkbytte, der teksten endres uten at alderen gjør det. */
+let sisteA = -1;
+function render(tving){
+  const a = Math.round(age);
+  if(a === sisteA && !tving) return;
+  sisteA = a;
+  rAge.textContent = a;
+  marker.style.transform = "translateX(" + (xOf(a) - X0).toFixed(2) + "px)";
+  SERIES.forEach(s=>{
+    const v = val(s,a);
+    vEl[s.id].textContent = pct(v);
+    dEl[s.id].setAttribute("cy", yOf(v).toFixed(2));
+  });
+  mringEl.setAttribute("cy", yOf(val(SERIES[3],a)).toFixed(2));
+  syncAria(a);
+}
+
+/* markøren posisjoneres via translateX fra en fast basis (alder 20) */
+function setAge(a, animate){
+  a = Math.max(20, Math.min(100, a));
+  if(glideRAF){ cancelAnimationFrame(glideRAF); glideRAF=0; }
+  if(!animate || reduced.matches){ age=a; render(); return; }
+  const from=age, delta=a-from, t0=performance.now(), D=620;
+  const ease=t=> t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+  (function tick(now){
+    const t=Math.min(1,(now-t0)/D);
+    age = from + delta*ease(t);
+    render();
+    if(t<1) glideRAF=requestAnimationFrame(tick); else { age=a; render(true); glideRAF=0; }
+  })(t0);
+}
+
+/* ═══ STEG ═══════════════════════════════════════════════ */
+function showCurve(n){
+  const s = SERIES[n-1];
+  if(drawn.has(n)) return;
+  drawn.add(n);
+  s.el.classList.add("on");
+  requestAnimationFrame(()=>{
+    s.el.classList.add("drawn"); s.el.style.strokeDashoffset = 0;
+    setTimeout(()=>{ s.tl.classList.add("on"); $("extrap").classList.add("on"); },
+               reduced.matches ? 0 : 780);
+    // bare én navnelapp om gangen — ellers roter de til plottet
+    // når brukeren hopper i scrollen og fire kurver tegnes samtidig
+    setTimeout(()=>{ tagEls.forEach(t=>t.classList.remove("in"));
+                     $("tag"+n).classList.add("in"); },
+               reduced.matches ? 0 : 700);
+    setTimeout(()=>{ $("tag"+n).classList.remove("in"); },
+               reduced.matches ? 0 : 2600);
+    // raden i avlesningen blinker — identiteten festes der brukeren
+    // uansett skal lese verdier resten av kapitlet
+    const row = rowEls[n-1];
+    if(row && !reduced.matches){
+      setTimeout(()=>{ row.classList.add("flash");
+        setTimeout(()=>row.classList.remove("flash"), 1500); }, 640);
+    }
+  });
+}
+
+function applyStep(n){
+  if(n===step) return;
+  step = n;
+  if(n>=5) sporEn("graph_story_complete");        // E6
+
+  /* Flinger brukeren fra toppen til steg 8, ble showCurve(1..4) kalt i
+     samme frame: fire samtidige 900 ms stroke-dashoffset-animasjoner på
+     baner med 71 punkter. Dashoffset er ren maling og kan ikke
+     komposittes — garantert frame-dropp under en fling. De forbigåtte
+     settes derfor direkte; ingen rakk å se strøket deres likevel. */
+  const nye = [];
+  for(let i=1;i<=Math.min(n,4);i++) if(!drawn.has(i)) nye.push(i);
+  nye.forEach((i,k)=>{
+    if(k < nye.length-1){
+      const sr = SERIES[i-1];
+      drawn.add(i);
+      sr.el.classList.add("on","drawn"); sr.el.style.strokeDashoffset = 0;
+      sr.tl.classList.add("on");
+      $("extrap").classList.add("on");
+    }else showCurve(i);
+  });
+
+  // Tilstanden er en ren funksjon av steget, ikke en oppsamling.
+  // Scroller brukeren oppover, går kurvene ut igjen i motsatt rekkefølge.
+  const synlige = Math.min(n,4);
+  SERIES.forEach(s=>{
+    const vis = s.id <= synlige;
+    s.el.classList.remove("dim","ghost"); s.tl.classList.remove("dim","ghost");
+    s.el.classList.toggle("on", vis);
+    s.tl.classList.toggle("on", vis && drawn.has(s.id));
+    if(!vis) return;
+    if(iso && iso!==s.id){ s.el.classList.add("ghost"); s.tl.classList.add("ghost"); return; }
+    if(n>=1 && n<=3 && s.id < n){ s.el.classList.add("dim"); s.tl.classList.add("dim"); }
+  });
+  $("extrap").classList.toggle("on", drawn.has(1) && synlige>=1);
+  if(n<5) tagEls.forEach(t=>{
+    if(+t.id.slice(3) > synlige) t.classList.remove("in");
+  });
+
+  // avlesningsrader dempes til kurven er inne
+  rowEls.forEach(r=>{
+    const id = +r.dataset.s;
+    r.classList.toggle("mute", id > synlige || !!(iso && iso!==id));
+  });
+
+  // markør
+  marker.classList.toggle("on", n>=5);
+  const stepEl = stepEls[n];
+  const targetAge = stepEl && stepEl.dataset.age;
+  if(targetAge) setAge(+targetAge, true);
+
+  // gap-flate
+  $("gapfill").classList.toggle("on", n>=4 && !iso);
+
+  // hint
+  $("hint").classList.toggle("on", n>=5);
+  document.querySelector(".cues").classList.toggle("begge", n>=5);
+
+  // ambient: fargen settes på det SKJULTE laget, så snus lagene
+  const st = $("sticky");
+  const nyttLag = st.dataset.lag === "a" ? "b" : "a";
+  st.style.setProperty("--ambient-" + nyttLag, AMBIENT[n] || "#C5C5C7");
+  st.dataset.lag = nyttLag;
+  st.dataset.lit = n>0 ? "1" : "0";
+
+  // prikker
+  dotEls.forEach((d,i)=>{ d.classList.toggle("on", i===n-1); d.classList.toggle("done", i<n-1); });
+
+  // bildetekst
+  const cap=$("cap"), c=CAPS[n];
+  if(c){
+    cap.classList.remove("in");
+    setTimeout(()=>{ cap.innerHTML = "<strong>"+t(c[0])+"</strong><span>"+t(c[1])+"</span>";
+                     requestAnimationFrame(()=>cap.classList.add("in")); },
+               reduced.matches ? 0 : 200);
+  }
+}
+
+/* ═══ SCROLL ═════════════════════════════════════════════ */
+if(!reduced.matches){
+  const io = new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting) applyStep(+e.target.dataset.step); });
+  }, {rootMargin:"-45% 0px -45% 0px", threshold:0});
+  document.querySelectorAll(".step").forEach(s=>io.observe(s));
+}else{
+  // rolig versjon: alt vises med én gang
+  for(let i=1;i<=4;i++) showCurve(i);
+  marker.classList.add("on"); $("hint").classList.add("on");
+  document.querySelectorAll(".rows .r").forEach(r=>r.classList.remove("mute"));
+  $("sticky").dataset.lit="1"; $("sticky").dataset.lag="a";
+  setAge(60,false);
+}
+render();
+
+/* ═══ DRAG PÅ MARKØREN ═══════════════════════════════════ */
+const svg=$("graf"), hit=$("hit");
+let dragging=false, pendingX=null, dragRAF=0;
+
+/* Rektangelet kan ikke endre seg under et dra: bare left og width brukes,
+   og touch-action:pan-y tillater bare vertikal panorering. Lest hver
+   flush tvang det layout per dra-frame, rett etter at render() hadde
+   skrevet SVG-attributter. */
+let svgL = 0, svgW = 1;
+function malSvg(){ const r = svg.getBoundingClientRect(); svgL = r.left; svgW = r.width || 1; }
+function ageFromClientX(cx){
+  const u = (cx - svgL) / svgW * VB.w;               // klientpiksel -> brukerenhet
+  return 20 + (u - X0) / (X1 - X0) * 80;
+}
+function flush(){
+  dragRAF=0;
+  if(pendingX===null) return;
+  setAge(ageFromClientX(pendingX), false);
+  pendingX=null;
+}
+/* Treffflaten er hele plottet. Startet draget på pointerdown, ville
+   ENHVER scrollgest som begynner med fingeren på grafen vibrere
+   telefonen, starte en rAF-løkke og rykke markøren til fingeren.
+   Derfor: 6 px horisontal bevegelse kreves før draget er et drag.
+   Vibrasjon og E7 flyttet dit, så de bare skjer ved faktisk bruk. */
+const DRA_TERSKEL = 6;
+let nedX = 0, nedY = 0, ventet = false;
+
+function startDrag(){
+  dragging = true; ventet = false;
+  marker.classList.add("on","grab");
+  sporEn("graph_interact",{metode:"peker"});      // E7
+  setTimeout(()=>marker.classList.remove("grab"), 640);
+  if(navigator.vibrate){ try{ navigator.vibrate(8); }catch(_){} }
+}
+function onDown(e){
+  malSvg();
+  nedX = e.clientX; nedY = e.clientY; ventet = true;
+  try{ hit.setPointerCapture(e.pointerId); }catch(_){}   // capture er en bonus, ikke en forutsetning
+}
+function onMove(e){
+  if(ventet){
+    const dx = Math.abs(e.clientX - nedX), dy = Math.abs(e.clientY - nedY);
+    // aksesperre: draget starter først når bevegelsen er både stor nok
+    // og tydelig horisontal. Alt annet er en scroll som tilfeldigvis
+    // begynte med fingeren på grafen.
+    if(dx < DRA_TERSKEL || dx <= dy) return;
+    startDrag();
+  }
+  if(!dragging) return;
+  e.preventDefault();
+  pendingX=e.clientX; if(!dragRAF) dragRAF=requestAnimationFrame(flush);
+}
+function onUp(e){
+  // Et trykk uten bevegelse skal fortsatt flytte markøren dit man trykket.
+  // «Uten bevegelse» må måles i BEGGE akser: en vanlig scrollgest som
+  // starter med fingeren på grafen beveger seg bare vertikalt, og den
+  // skal ikke ende som et trykk som rykker markøren.
+  if(ventet && !dragging
+     && Math.abs(e.clientX - nedX) < DRA_TERSKEL
+     && Math.abs(e.clientY - nedY) < DRA_TERSKEL){
+    ventet = false;
+    sporEn("graph_interact",{metode:"trykk"});   // E7
+    marker.classList.add("on");
+    setAge(ageFromClientX(e.clientX), true);
+    spor("graph_age_selected",{alder:Math.round(ageFromClientX(e.clientX))});   // E8
+    try{ hit.releasePointerCapture(e.pointerId); }catch(_){}
+    return;
+  }
+  if(!dragging) return;
+  dragging=false; ventet=false;
+  spor("graph_age_selected",{alder:Math.round(age)});   // E8
+  try{ hit.releasePointerCapture(e.pointerId); }catch(_){}
+}
+hit.addEventListener("pointerdown", onDown);
+addEventListener("resize", malSvg, {passive:true});
+malSvg();
+hit.addEventListener("pointermove", onMove, {passive:false});
+hit.addEventListener("pointerup", onUp);
+hit.addEventListener("pointercancel", onUp);
+
+/* tastatur */
+hit.setAttribute("tabindex","0");
+hit.setAttribute("role","slider");
+hit.setAttribute("aria-label","Velg alder for å lese av kurvene");
+hit.setAttribute("aria-valuemin","20");
+hit.setAttribute("aria-valuemax","100");
+
+hit.addEventListener("keydown", e=>{
+  const big = e.shiftKey ? 10 : 1;
+  let a = null;
+  if(e.key==="ArrowRight"||e.key==="ArrowUp") a = age+big;
+  else if(e.key==="ArrowLeft"||e.key==="ArrowDown") a = age-big;
+  else if(e.key==="Home") a = 20;
+  else if(e.key==="End") a = 100;
+  if(a!==null){ e.preventDefault(); marker.classList.add("on"); setAge(a,false);
+                sporEn("graph_interact",{metode:"tastatur"}); }   // E7
+});
+// E8 for tastatur: alderen er «valgt» når tasten slippes, ikke for
+// hvert trinn på veien dit.
+hit.addEventListener("keyup", e=>{
+  if(["ArrowRight","ArrowLeft","ArrowUp","ArrowDown","Home","End"].indexOf(e.key)>=0)
+    spor("graph_age_selected",{alder:Math.round(age)});
+});
+
+/* ═══ AVLESNINGEN SOM LEGENDE — løft fram én kurve ═══════ */
+document.querySelectorAll(".rows .r").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    const n = +b.dataset.s;
+    if(!drawn.has(n)) return;
+    iso = (iso===n) ? 0 : n;
+    document.querySelectorAll(".rows .r").forEach(x=>{
+      const on = !!(iso && +x.dataset.s===iso);
+      x.classList.toggle("iso", on);
+      x.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    const cur=step; step=-1; applyStep(cur);
+  });
+});
+
+/* ═══ TABELL OG METODE ═══════════════════════════════════ */
+(function(){
+  let h="";
+  AGES.forEach((a,i)=>{
+    const ex = a>=90 ? ' style="color:var(--text-muted)"' : '';
+    h += `<tr${ex}><th scope="row">${a}${a>=90?" *":""}</th>`;
+    SERIES.forEach(s=> h += `<td>${s.y[i]}</td>`);
+    h += "</tr>";
+  });
+  $("tbody").innerHTML = h;
+})();
+function toggler(btnId, boxId){
+  const b=$(btnId), x=$(boxId);
+  b.addEventListener("click", ()=>{
+    const open = x.classList.toggle("open");
+    b.setAttribute("aria-expanded", open?"true":"false");
+    if(btnId==="btnTable") b.textContent = t(open ? "Skjul tabellen" : "Vis som tabell");
+    if(btnId==="btnMethod") b.textContent = t(open ? "Lukk" : "Om datagrunnlaget");
+    if(open) spor(btnId==="btnTable" ? "graph_table_view" : "method_open");   // E9, E10
+    // panelet flytter dokumenthøyden; ellers stopper scrollindikatoren på 90 %
+    if(window.maalScrollHoyde) window.maalScrollHoyde();
+  });
+}
+toggler("btnMethod","method"); toggler("btnTable","tablebox");
+
+/* ═══ INNGANGSANIMASJONER ════════════════════════════════ */
+let ioLevende = false;
+const riseIO = new IntersectionObserver(es=>{
+  ioLevende = true;
+  es.forEach(e=>{
+    if(!e.isIntersecting) return;
+    const d = +(e.target.dataset.d || 0);
+    setTimeout(()=>e.target.classList.add("in"), reduced.matches ? 0 : d*110);
+    riseIO.unobserve(e.target);
+  });
+/* rootMargin i stedet for terskel: elementet avdekkes når toppen har
+   passert 78 % av skjermhøyden — altså når det kommer opp til der man
+   faktisk leser, ikke idet det titter inn nederst. Det er dette som gjør
+   at avsnittene kommer ETT OM GANGEN i stedet for som en vegg, og det er
+   hele svaret på «få det til å virke som mindre tekst»: det ER mindre
+   tekst på skjermen, hele veien. */
+}, {threshold:0, rootMargin:"0px 0px -22% 0px"});
+document.querySelectorAll(".rise").forEach(el=>riseIO.observe(el));
+
+/* Alt som ligger i FØRSTE skjermbilde avdekkes ved lasting, med sin egen
+   data-d-forsinkelse. Heroen er en inngangskoreografi, ikke noe man skal
+   scrolle fram — og med avdekking ved leselinja ble «Bla ned» stående
+   usynlig til man scrollet. Hintet som ber om scroll krevde scroll. */
+document.querySelectorAll(".rise").forEach(el=>{
+  if(el.getBoundingClientRect().top < window.innerHeight){
+    riseIO.unobserve(el);
+    const d = +(el.dataset.d || 0);
+    setTimeout(()=>el.classList.add("in"), reduced.matches ? 0 : d*110);
+  }
+});
+
+/* kapittel 2 — resultatskjermen spiller bare mens den er synlig.
+   Under redusert bevegelse spilles den ikke i det hele tatt; da står
+   poster-bildet, som viser samme sluttilstand. */
+const vid = $("resultat");
+if(vid){
+  const vknapp = $("vidpaus");
+  if(reduced.matches){
+    // rolig versjon: ingen bevegelse. Poster-bildet viser sluttilstanden.
+    // Da er det ingenting å pause, og knappen ville vært en løgn.
+    vid.removeAttribute("loop"); vid.pause();
+    if(vknapp) vknapp.hidden = true;
+  }else{
+    // preload="none" og ingen deklarativ autoplay: hele fila på 250 kB lastet
+    // og dekodet før brukeren hadde scrollet én piksel, samtidig med heroen
+    // og de to fontene. Nå starter nedlastingen 200 px før seksjonen kommer
+    // i syne, og observeren pauser den igjen når den forlates.
+    // muted + playsinline oppfyller autoplay-policyen i både Chrome og
+    // Safari, så play() trenger ingen brukergest. Blokkeres den likevel,
+    // står poster-bildet — ingenting ser ødelagt ut.
+    // Flagget må finnes: uten det starter observeren videoen igjen så
+    // snart brukeren scroller kapitlet ut og inn, og pausen holder ikke.
+    let brukerPauset = false;
+    if(vknapp) vknapp.addEventListener("click", ()=>{
+      brukerPauset = !brukerPauset;
+      if(brukerPauset) vid.pause(); else vid.play().catch(()=>{});
+      vknapp.setAttribute("aria-pressed", String(brukerPauset));
+    });
+    const vIO = new IntersectionObserver(es=>{
+      es.forEach(e=>{
+        if(e.isIntersecting){ if(!brukerPauset) vid.play().catch(()=>{}); }
+        else if(!vid.paused) vid.pause();
+      });
+    }, {threshold:.25, rootMargin:"200px 0px"});
+    vIO.observe(vid);
+  }
+}
+
+/* ═══ ANIMASJONER SOM STÅR STILLE NÅR INGEN SER DEM ══════
+   Fire uendelige animasjoner kjørte hele økta: ken-burns på et
+   fullskjermsbilde med tre filtre, scroll-hintet, dra-hintet og
+   ringen i sluttgrafikken. Ken-burns er den dyre — den re-rasteriserer
+   et fullskjermslag i 20-sekunders sykluser, også 15 000 px etter at
+   heroen er forlatt. Observatøren pauser dem 150 px utenfor syne. */
+if(!reduced.matches){
+  const pauseIO = new IntersectionObserver(es=>{
+    es.forEach(e=> e.target.classList.toggle("pauset", !e.isIntersecting));
+  }, {rootMargin:"150px 0px"});
+  [".hero__media", ".cue", "#hint"].forEach(sel=>{
+    const el = document.querySelector(sel);
+    if(el) pauseIO.observe(el);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   KAPITTEL 4–7
+   ═══════════════════════════════════════════════════════════ */
+
+/* ═══ KURVEUTSNITT I KORTENE ══════════════════════════════
+   Samme LUT som hovedgrafen. Ikke nye tall, ikke nye påstander —
+   samme kurve, beskåret til den ene egenskapen kortet handler om,
+   med nabokurven som kortets «over tid»-linje sammenligner med.  */
+const MW=300, MH=92, MP={l:4,r:4,t:10,b:16};
+const mx = a => MP.l + (a-20)/80*(MW-MP.l-MP.r);
+const my = v => (MH-MP.b) - v/100*(MH-MP.b-MP.t);
+function mpath(s,a0,a1){
+  let d="";
+  for(let a=a0;a<=a1;a++) d += (a===a0?"M":"L")+mx(a).toFixed(1)+" "+my(val(s,a)).toFixed(1);
+  return d;
+}
+
+/* liten opptelling så tallet skifter i stedet for å hoppe */
+function tellTil(el, til){
+  const fra = parseInt(el.textContent,10);
+  const ferdig = ()=>{ el.textContent = pct(til); };
+  if(reduced.matches || isNaN(fra) || document.hidden){ ferdig(); return; }
+  const t0=performance.now(), D=380;
+  (function tick(now){
+    const t=Math.min(1,(now-t0)/D), e=1-Math.pow(1-t,3);
+    el.textContent = pct(fra + (til-fra)*e);
+    if(t<1) requestAnimationFrame(tick);
+  })(t0);
+  // requestAnimationFrame stopper hvis fanen legges i bakgrunnen midt i
+  // animasjonen. Da skal tallet likevel ende riktig, ikke stå på et
+  // halvveis tall. En timer går videre der rAF ikke gjør det.
+  setTimeout(ferdig, D + 140);
+}
+
+document.querySelectorAll(".card").forEach(card=>{
+  const main  = SERIES[+card.dataset.s-1];
+  const ghost = SERIES[+card.dataset.ghost-1];
+  const svg   = card.querySelector(".minisvg");
+
+  svg.innerHTML =
+    `<line class="mgrid" x1="${MP.l}" y1="${my(100)}" x2="${MW-MP.r}" y2="${my(100)}"/>
+     <line class="mgrid" x1="${MP.l}" y1="${my(0)}"   x2="${MW-MP.r}" y2="${my(0)}"/>
+     <text class="max" x="${MP.l}" y="${MH-4}">20 år</text>
+     <text class="max" x="${MW-MP.r}" y="${MH-4}" text-anchor="end">100 år</text>
+     <text class="max" x="${MP.l}" y="${my(100)-3}">100 %</text>
+     <line class="mrule" x1="${mx(20)}" y1="${my(100)-6}" x2="${mx(20)}" y2="${my(0)+4}"/>
+     <path class="mline mline--ghost" d="${mpath(ghost,20,90)}"/>
+     <path class="mline mline--ghost mtail" d="${mpath(ghost,90,100)}"/>
+     <path class="mline mline--main"  d="${mpath(main,20,90)}"/>
+     <path class="mline mline--main mtail" d="${mpath(main,90,100)}"/>
+     <circle class="mdot mdot--ghost" r="3.4"/>
+     <circle class="mdot mdot--main"  r="3.9"/>`;
+
+  const rule  = svg.querySelector(".mrule");
+  const dMain = svg.querySelector(".mdot--main"), dGh = svg.querySelector(".mdot--ghost");
+  const vMain = card.querySelector('[data-v="main"]'), vGh = card.querySelector('[data-v="ghost"]');
+
+  // hovedstrekene tegnes når kortet kommer inn; halene er stiplet
+  // fra før og skal ikke spises av en dashoffset-animasjon
+  [svg.querySelector(".mline--ghost"), svg.querySelector(".mline--main")].forEach((p,i)=>{
+    const L = p.getTotalLength();
+    p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+    p.classList.add("mdraw");
+    p.style.transitionDelay = (i*140)+"ms";
+  });
+  card._tegn = ()=>{ svg.querySelectorAll(".mdraw").forEach(p=>p.style.strokeDashoffset=0); };
+
+  function settAlder(a, anim){
+    card.dataset.age = a;
+    rule.style.transform = "translateX("+(mx(a)-mx(20)).toFixed(2)+"px)";
+    dMain.setAttribute("cx", mx(a).toFixed(1)); dMain.setAttribute("cy", my(val(main,a)).toFixed(1));
+    dGh.setAttribute("cx",  mx(a).toFixed(1)); dGh.setAttribute("cy",  my(val(ghost,a)).toFixed(1));
+    if(anim){ tellTil(vMain, Math.round(val(main,a))); tellTil(vGh, Math.round(val(ghost,a))); }
+    else{ vMain.textContent = pct(val(main,a)); vGh.textContent = pct(val(ghost,a)); }
+    card.querySelectorAll(".mini__chips button").forEach(b=>
+      b.setAttribute("aria-pressed", +b.dataset.age===a ? "true" : "false"));
+  }
+  card.querySelectorAll(".mini__chips button").forEach(b=>{
+    b.addEventListener("click", ()=>settAlder(+b.dataset.age, true));
+  });
+  card._settAlder = settAlder;   // brukes igjen ved språkbytte
+  settAlder(60, false);
+});
+
+/* Snap-punktet flyttes etter hvor høyt kortet faktisk ble.
+   Et kort som er høyere enn skjermen kan ikke sentreres — da havner
+   både bildet og siste linje utenfor. Da er toppen riktig feste.
+   Målt på 375 × 667 er kortene 783–827 px, altså alltid høyere enn
+   skjermen på små telefoner og omtrent like høye på store. */
+function snapFeste(){
+  const vh = window.innerHeight;
+  const kort = [...document.querySelectorAll(".card")];
+  // les alt først, skriv etterpå: les-skriv-les-skriv i samme løkke ga
+  // tre tvungne layouts av hele dokumentet
+  const vil = kort.map(c => c.getBoundingClientRect().height > vh - 24 ? "start" : "center");
+  kort.forEach((c,i)=>{ if(c.style.scrollSnapAlign !== vil[i]) c.style.scrollSnapAlign = vil[i]; });
+}
+if(!reduced.matches){
+  snapFeste();
+  /* resize fyrer på Android hver gang URL-linja glir inn eller ut, altså
+     ved hvert retningsskifte i scrollen. Å skrive om snap-punkter på
+     rot-scrolleren midt i en scroll kan gi et rykk. Bare ekte
+     breddeendringer skal utløse ny måling — og først når den er over. */
+  let sisteBredde = window.innerWidth, snapT = 0;
+  addEventListener("resize", ()=>{
+    if(window.innerWidth === sisteBredde) return;
+    sisteBredde = window.innerWidth;
+    clearTimeout(snapT); snapT = setTimeout(snapFeste, 150);
+  }, {passive:true});
+}
+
+/* kortene inn: lysvask, bildet slipper zoomen, tekst i trapp, kurve tegnes.
+   I rolig versjon er det ingenting å vente på — da står alt fra start,
+   og kurvene skal ikke ligge usynlige og vente på en observer. */
+if(reduced.matches){
+  document.querySelectorAll(".card").forEach(c=>{ c.classList.add("in"); c._tegn(); });
+}else{
+  const cardIO = new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      e.target.classList.add("in");
+      setTimeout(()=>e.target._tegn(), 260);
+      cardIO.unobserve(e.target);
+    });
+  }, {threshold:.3});
+  document.querySelectorAll(".card").forEach(c=>cardIO.observe(c));
+}
+
+/* ═══ PUNKTLISTER MED STAGGER ════════════════════════════ */
+const tickIO = new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); tickIO.unobserve(e.target); } });
+}, {threshold:.2});
+document.querySelectorAll(".ticks").forEach(t=>tickIO.observe(t));
+
+
+
+/* ═══ SIGNATUREN ═════════════════════════════════════════
+   Ordene først, så lyset, så pusten. Lyset starter når siste ord har
+   landet — ellers feier det over noe som ikke er der ennå. */
+(function(){
+  const sig = $("sig");
+  if(!sig || reduced.matches) return;
+  const io = new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      io.disconnect();
+      sig.classList.add("in");
+      setTimeout(()=>sig.classList.add("feier"), 3*150 + 520);
+      setTimeout(()=>{
+        sig.classList.remove("feier");     // gi fargen tilbake til teksten
+        sig.classList.add("pust");
+      }, 3*150 + 520 + 1150);
+    });
+  }, {threshold:.7});
+  io.observe(sig);
+})();
+
+/* ═══ TALLET SOM RULLER NED ═══════════════════════════════
+   Rekkefølgen er «50 → blir mint → ruller ned til 45», ikke alt på én
+   gang: fargen først, så bevegelsen, så et lite landingsrykk. Da leser
+   øyet det som to hendelser — det ble bedre, og derfor gikk det ned —
+   i stedet for én uklar overgang.
+   FRA og TIL står som konstanter fordi avstanden mellom dem er en
+   påstand om størrelsesorden, og den må kunne endres på ett sted. */
+let yngreFerdig = null;
+(function(){
+  const fig = $("yngre"), tall = $("yngreTall"), prikker = $("yngreTester");
+  if(!fig || !tall) return;
+  /* Tre tester, ikke ett fall. Tallet står stille mellom hver — det er
+     den pausen som gjør at det leses som «test, vent, test igjen» og
+     ikke som en nedtelling. Trinnene er ulike (−2, −1, −2) fordi like
+     store hopp ser ut som en formel. */
+  const TRINN = [50, 48, 47, 45];
+  const RULL = 420, HVILE = 780;
+  let kjort = false;
+
+  function ferdig(){
+    tall.textContent = TRINN[TRINN.length-1];
+    fig.classList.add("gaar", "landet");
+    if(prikker) [...prikker.children].forEach(p=>p.classList.add("tatt"));
+  }
+  yngreFerdig = ferdig;
+
+  function rull(fra, til, nar){
+    const t0 = performance.now();
+    (function tikk(now){
+      const t = Math.min(1, (now-t0)/RULL), e = 1-Math.pow(1-t,3);
+      tall.textContent = Math.round(fra + (til-fra)*e);
+      if(t < 1) requestAnimationFrame(tikk);
+      else if(nar) nar();
+    })(t0);
+  }
+
+  function kjor(){
+    if(kjort) return;
+    kjort = true;
+    if(reduced.matches || document.hidden){ ferdig(); return; }
+    fig.classList.add("gaar");                       // først fargen
+    let forsinkelse = 420;
+    for(let i = 1; i < TRINN.length; i++){
+      const fra = TRINN[i-1], til = TRINN[i], nr = i-1;
+      setTimeout(()=>{
+        if(prikker && prikker.children[nr]) prikker.children[nr].classList.add("tatt");
+        rull(fra, til, i === TRINN.length-1 ? ()=>fig.classList.add("landet") : null);
+      }, forsinkelse);
+      forsinkelse += RULL + HVILE;
+    }
+    // rAF kan være pauset. Sekvensen skal ende riktig uansett.
+    setTimeout(ferdig, forsinkelse + 200);
+  }
+
+  if(reduced.matches){ ferdig(); return; }
+  const io = new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting){ kjor(); io.disconnect(); } });
+  }, {threshold:.55});
+  io.observe(fig);
+})();
+
+/* ═══ TO PUNKTER PÅ EN LINJE, OG BILDET I K7 ══════════════ */
+const inIO = new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); inIO.unobserve(e.target); } });
+}, {threshold:.4});
+if($("endPhoto")) inIO.observe($("endPhoto"));
+
+/* ═══ KALENDERPÅMINNELSE ══════════════════════════════════
+   Hele fila lages i nettleseren. Ingenting sendes noe sted, og
+   det er hele grunnen til at denne knappen kan finnes uten at
+   booking finnes (§4).                                        */
+/* Retestintervall per erfaringsnivå. Satt av oppdragsgiver 13. august 2026.
+   Dette er en bedre løsning enn ett tall for alle, og grunnen er faglig:
+   en nybegynner får store endringer raskt, mens en erfaren løfter endrer
+   seg lite per uke. Måleusikkerheten er den samme for begge. Fem uker for
+   en nybegynner er derfor et helt annet forhold mellom signal og støy enn
+   fem uker for en proff — og §11.5s advarsel treffer nå bare det nivået
+   som faktisk trenger lengst tid, som er det nivået som får tolv.
+   Tallene er ikke fagfellevurdert. Dette er det ene stedet de står. */
+const RETEST = {nybegynner:5, viderekommen:7, proff:10};
+let nivaa = "nybegynner";        /* forvalgt; se begrunnelsen i Vedlegg C */
+function retestUker(){ return RETEST[nivaa] || 5; }
+
+function to(n){ return String(n).padStart(2,"0"); }
+function icsDato(d){ return "" + d.getFullYear() + to(d.getMonth()+1) + to(d.getDate()); }
+
+function lagIcs(dato){
+  const slutt = new Date(dato.getFullYear(), dato.getMonth(), dato.getDate()+1);
+  const na = new Date();
+  // DTSTAMP skal være UTC med Z. Lokal tid uten Z er ugyldig etter
+  // RFC 5545, og Outlook er den som klager først.
+  const stamp = "" + na.getUTCFullYear() + to(na.getUTCMonth()+1) + to(na.getUTCDate())
+              + "T" + to(na.getUTCHours()) + to(na.getUTCMinutes()) + to(na.getUTCSeconds()) + "Z";
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Alphatek//Fitness Age//NO",
+    "CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT",
+    "UID:fitness-age-" + icsDato(dato) + "-" + stamp + "@alphatek.ai",
+    "DTSTAMP:" + stamp,
+    "DTSTART;VALUE=DATE:" + icsDato(dato),
+    "DTEND;VALUE=DATE:" + icsDato(slutt),
+    "SUMMARY:" + t("Ny Fitness Age-test"),
+    "DESCRIPTION:" + t("Rekorden din er fra forrige test. Nå kan du slå den."),
+    "BEGIN:VALARM",
+    "TRIGGER:PT9H",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:" + t("Ny Fitness Age-test"),
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR",
+    ""                 // fila skal slutte med CRLF
+  ].join("\r\n");
+}
+
+(function(){
+  const knapper = [...document.querySelectorAll(".nivaa__valg button")];
+  knapper.forEach(b=>{
+    b.addEventListener("click", ()=>{
+      nivaa = b.dataset.nivaa;
+      knapper.forEach(x=> x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+      // en bekreftelse som gjelder forrige valg skal ikke bli stående
+      const ok = $("icsOk");
+      if(ok && ok.classList.contains("on")){ ok.classList.remove("on"); $("btnIcs").removeAttribute("data-done"); }
+    });
+  });
+})();
+
+(function(){
+  const btn = $("btnIcs"), ok = $("icsOk");
+  if(!btn) return;
+  btn.addEventListener("click", ()=>{
+    spor("retest_cta_click",{variant:"kalender"});                    // E12
+    const na = new Date();
+    const dato = new Date(na.getFullYear(), na.getMonth(), na.getDate() + retestUker()*7);
+    const datoTekst = dato.toLocaleDateString(SPRAK === "en" ? "en-GB" : "nb-NO",
+                        {day:"numeric", month:"long", year:"numeric"});
+    let url;
+    try{
+      url = URL.createObjectURL(new Blob([lagIcs(dato)], {type:"text/calendar;charset=utf-8"}));
+      const a = document.createElement("a");
+      a.href = url; a.download = "fitness-age-ny-test.ics";
+      document.body.appendChild(a); a.click(); a.remove();
+    }catch(err){
+      ok.classList.add("on");
+      ok.textContent = t("Kalenderfila kunne ikke lages i denne nettleseren. Skriv datoen ned i stedet:")
+        + " " + datoTekst + ".";
+      return;
+    }
+    setTimeout(()=>URL.revokeObjectURL(url), 5000);
+    btn.dataset.done = "1";
+    ok.classList.add("on");
+    ok.innerHTML = `<svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true">
+        <path d="M2 8l4 4 7-9" stroke="currentColor" stroke-width="1.5" fill="none"
+              stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>` + t("Påminnelsen er lastet ned. Åpne den for å legge den i kalenderen.")
+        + " " + t("Datoen er") + " " + datoTekst + `.</span>`;
+    spor("reminder_downloaded",{uker:retestUker(), nivaa:nivaa});     // E13
+  });
+})();
+
+/* ═══ SEKUNDÆRLENKE OG BUNN ══════════════════════════════ */
+(function(){
+  const b = $("btnBack");
+  if(!b) return;
+  // Brukeren kom fra resultatsiden. Da er «tilbake dit» ett skritt bak,
+  // ikke en URL vi later som vi kjenner. Finnes ikke det skrittet — siden
+  // er åpnet direkte — skal lenka ikke stå der og ikke gjøre noe. Samme
+  // regel som for bookingknappen i §0: ingen knapp uten noe bak.
+  if(history.length <= 1){ b.hidden = true; return; }
+  b.addEventListener("click", ()=>{
+    spor("back_to_result");                                           // E15
+    history.back();
+  });
+})();
+if($("footMethod")) $("footMethod").addEventListener("click", ()=>{
+  const b = $("btnMethod");
+  if(b.getAttribute("aria-expanded") !== "true") b.click();
+  $("method").scrollIntoView({behavior: reduced.matches ? "auto" : "smooth", block:"start"});
+});
+
+/* ═══ SCROLLINDIKATOR OG TOPPLINJE ═══════════════════════
+   Én scroll-lytter for begge, strupet med rAF. To lyttere som gjør
+   hver sin lesing av samme scrollposisjon er dobbelt arbeid i den
+   mest ytelseskritiske hendelsen siden har. */
+(function(){
+  const bar = $("prog"), topp = $("top");
+  let raf = 0, sisteFest = "0", maksScroll = 0, bunnGjort = false;
+  /* scrollHeight er en layout-avhengig lesning, og rAF-callbacks kjører
+     FØR layout i frame'en — etter at forrige frames observere har skitnet
+     stilen. Lest per scrollframe tvang den full layout av 17 300 px, hele
+     økta, for en verdi som nesten aldri endrer seg. Nå måles den ved
+     lasting, ved resize, og der høyden faktisk flytter seg: fontswappen
+     (målt 17 320 → 17 458 px) og panelene i toggler (16 455 → 18 284 px). */
+  function mal(){ maksScroll = document.documentElement.scrollHeight - window.innerHeight; bunnGjort = false; }
+  window.maalScrollHoyde = mal;
+  function upd(){
+    raf = 0;
+    const y = window.scrollY;
+    if(bar) bar.style.transform = "scaleX(" + (maksScroll>0 ? Math.min(1, y/maksScroll) : 0) + ")";
+    // Bakgrunnen bak logoen legges på først når man har forlatt heroen.
+    // Skrives bare når den faktisk endrer seg — ellers er det en
+    // attributtskriving per scroll-ramme.
+    const fest = y > 40 ? "1" : "0";
+    if(topp && fest !== sisteFest){ topp.dataset.fest = fest; sisteFest = fest; }
+    // Med avdekking ved leselinja kan det siste avsnittet på siden aldri
+    // komme høyt nok — det finnes ikke mer scroll under det. Er man i
+    // bunnen, avdekkes det som står igjen. Flagget gjør at søket ikke
+    // kjører på hver frame så lenge man står nederst, og maksScroll er
+    // alt cachet, så det koster ingen layoutlesing.
+    if(!bunnGjort && maksScroll > 0 && y >= maksScroll - 4){
+      bunnGjort = true;
+      document.querySelectorAll(".rise:not(.in)").forEach(el=>el.classList.add("in"));
+    }
+  }
+  addEventListener("scroll", ()=>{ if(!raf) raf = requestAnimationFrame(upd); }, {passive:true});
+  mal(); upd();
+  addEventListener("load", ()=>{ mal(); upd(); });
+  addEventListener("resize", ()=>{ mal(); upd(); }, {passive:true});
+})();
+
+/* ═══ SPRÅK-APPARATET ════════════════════════════════════ */
+(function(){
+  const TITTEL = document.title;
+  const ATTRIBUTTER = ["alt","aria-label","title"];
+
+  /* Samle alle tekstnoder og oversettbare attributter én gang.
+     Whitespace rundt beholdes — mellomrom mellom inline-elementer
+     er innhold, ikke pynt. */
+  const noder = [];
+  const it = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode(n){
+      const tag = n.parentNode && n.parentNode.nodeName;
+      if(tag === "SCRIPT" || tag === "STYLE") return NodeFilter.FILTER_REJECT;
+      return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    }
+  });
+  for(let n = it.nextNode(); n; n = it.nextNode()){
+    const m = n.nodeValue.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    noder.push({n:n, for:m[1], no:m[2].replace(/\s+/g," "), etter:m[3]});
+  }
+  const attr = [];
+  document.querySelectorAll("[alt],[aria-label],[title]").forEach(el=>{
+    ATTRIBUTTER.forEach(a=>{
+      const v = el.getAttribute(a);
+      if(v && v.trim()) attr.push({el:el, a:a, no:v.replace(/\s+/g," ").trim()});
+    });
+  });
+
+  function tegnOm(){
+    // alt som JS har satt selv, settes på nytt i det nye språket
+    document.title = t(TITTEL);
+    if(typeof render === "function") render(true);
+    document.querySelectorAll(".card").forEach(c=>{
+      if(c._settAlder) c._settAlder(+c.dataset.age || 60, false);
+    });
+    const cur = step; step = -1; applyStep(cur);   // bildetekstbåndet
+    const ok = $("icsOk");
+    if(ok && ok.classList.contains("on")) ok.classList.remove("on");   // bekreftelsen gjelder forrige språk
+  }
+
+  function settSprak(kode, lagre){
+    SPRAK = kode;
+    document.documentElement.lang = kode;
+    noder.forEach(o=>{ o.n.nodeValue = o.for + t(o.no) + o.etter; });
+    attr.forEach(o=>{ o.el.setAttribute(o.a, t(o.no)); });
+    document.querySelectorAll("#lang button").forEach(b=>
+      b.setAttribute("aria-pressed", b.dataset.lang === kode ? "true" : "false"));
+    tegnOm();
+    if(lagre){ try{ localStorage.setItem("fa-sprak", kode); }catch(_){} }
+  }
+
+  document.querySelectorAll("#lang button").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      if(b.dataset.lang === SPRAK) return;
+      settSprak(b.dataset.lang, true);
+      spor("language_switch", {sprak:b.dataset.lang});          // E16
+    });
+  });
+
+  /* Startspråk: URL-en bestemmer, så et tidligere valg, så telefonen.
+     Nordisk telefon får norsk, alt annet får engelsk. Siden går til
+     medlemmer på et norsk senter, men mange har telefonen på engelsk —
+     og den som ikke leser norsk skal ikke måtte lete etter flagget. */
+  let valgt = null;
+  const url = new URLSearchParams(location.search).get("lang");
+  if(url === "en" || url === "nb" || url === "no") valgt = url === "no" ? "nb" : url;
+  if(!valgt){ try{ valgt = localStorage.getItem("fa-sprak"); }catch(_){} }
+  if(valgt !== "nb" && valgt !== "en")
+    valgt = /^(nb|nn|no|da|sv|is|fo)\b/i.test(navigator.language || "") ? "nb" : "en";
+  if(valgt === "en") settSprak("en", false);
+
+  if(DEBUG && valgt === "en"){
+    const mangler = noder.map(o=>o.no).concat(attr.map(o=>o.no))
+      .filter((v,i,a)=> a.indexOf(v) === i && ORDBOK[v] === undefined && !LIKE_I_BEGGE.some(r=>r.test(v)));
+    if(mangler.length) console.warn("[språk] " + mangler.length + " strenger uten oversettelse:", mangler);
+    else console.info("[språk] alle strenger dekket");
+  }
+})();
+
+/* ═══ «BLA NED» NÅR DET STÅR STILLE ══════════════════════
+   Funnet på telefon 13. august: i grafkapitlet står innholdet stille
+   mens man scroller — det er hele poenget med en sticky-sekvens — og
+   da tror folk at siden har stoppet, og at grafen er alt som finnes.
+   Hintet vises etter 4,5 sekunder uten scroll og uten berøring på
+   grafen, og forsvinner ved første bevegelse. Det teller altså
+   INAKTIVITET, ikke tid: den som drar i markøren blir ikke avbrutt.  */
+(function(){
+  const cue = $("videre"), seksjon = $("scrolly");
+  if(!cue || !seksjon || reduced.matches) return;
+
+  /* Ingen observer og ingen intervall: én timer som armes på nytt ved
+     hver bevegelse. Sjekken av om grafen faktisk er på skjermen skjer
+     én gang, 4,5 sekunder etter siste bevegelse — altså aldri under
+     scroll, som er det eneste stedet en layoutlesing koster noe. */
+  let timer = 0, vises = false;
+
+  function vis(){
+    const r = seksjon.getBoundingClientRect(), midt = window.innerHeight / 2;
+    // bare når kapitlet dekker midten av skjermen: da er det grafen
+    // brukeren står i, og det er der innholdet ikke flytter seg
+    if(r.top < midt && r.bottom > midt){ vises = true; cue.classList.add("on"); }
+  }
+  function armer(){
+    clearTimeout(timer);
+    if(vises){ vises = false; cue.classList.remove("on"); }
+    timer = setTimeout(vis, 4500);
+  }
+
+  addEventListener("scroll", armer, {passive:true});
+  // Berøring og tastatur på grafen er også aktivitet. Uten dette dukker
+  // hintet opp midt i et drag, der brukeren nettopp ikke står fast.
+  ["pointerdown","pointermove","keydown"].forEach(t=>
+    hit.addEventListener(t, armer, {passive:true}));
+  armer();   // også den som lander midt i kapitlet med gjenopprettet scroll
+})();
+
+/* ═══════════════════════════════════════════════════════════
+   TESTBRYTERE — bare for testing på ekte telefon
+   ═══════════════════════════════════════════════════════════
+   ?nosnap=1  slår av scroll-snap i kapittel 4, så snappen kan
+              sammenlignes av og på på samme telefon i samme økt.
+   ?maal=1    legger et lite målepanel nederst til venstre. Det gjør
+              «føles det hakkete?» til tall: verste frametid og antall
+              lange frames er det som faktisk oppleves som hakking,
+              ikke gjennomsnittlig FPS.
+   Begge er URL-styrt og rører ingenting når de ikke er satt.       */
+if(/[?&]nosnap\b/.test(location.search)){
+  document.documentElement.style.scrollSnapType = "none";
+  document.querySelectorAll(".card").forEach(c=> c.style.scrollSnapAlign = "none");
+}
+
+if(/[?&]maal\b/.test(location.search)){
+  const boks = document.createElement("div");
+  boks.setAttribute("style",
+    "position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;"+
+    "background:rgba(10,10,12,.86);border:1px solid rgba(133,255,182,.5);border-radius:3px;"+
+    "padding:7px 9px;font:11px/1.45 ui-monospace,monospace;color:#85FFB6;white-space:pre;"+
+    "max-width:62vw");
+  document.body.appendChild(boks);
+
+  let frames = 0, verste = 0, lange = 0, sist = performance.now(), t0 = sist, ioMeldt = false;
+  const io = new IntersectionObserver(()=>{ ioMeldt = true; io.disconnect(); });
+  io.observe(document.body);
+
+  boks.addEventListener("click", ()=>{ verste = 0; lange = 0; frames = 0; t0 = performance.now(); });
+
+  function skriv(fps){
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    boks.textContent =
+      window.innerWidth + "x" + window.innerHeight + "  " + document.documentElement.lang +
+      (document.documentElement.style.scrollSnapType === "none" ? "  snap:av" : "  snap:på") + "\n" +
+      "fps " + (fps === null ? "–" : fps) + "   verste " + Math.round(verste) + " ms   lange " + lange + "\n" +
+      "scroll " + (h>0 ? Math.round(window.scrollY/h*100) : 0) + "%   steg " + step +
+      "   io:" + (ioMeldt ? "ja" : "NEI") + "\n" +
+      "trykk her for å nullstille";
+  }
+  // skriv én gang med én gang: et tomt panel ser ødelagt ut i det
+  // sekundet det tar før første måleintervall er ferdig
+  skriv(null);
+
+  (function tikk(now){
+    const d = now - sist; sist = now;
+    if(d > verste) verste = d;
+    if(d > 50) lange++;
+    frames++;
+    if(now - t0 > 400){
+      skriv(Math.round(frames / ((now - t0)/1000)));
+      frames = 0; t0 = now;
+    }
+    requestAnimationFrame(tikk);
+  })(sist);
+}
+
+/* ═══ NØDUTGANG ═══════════════════════════════════════════
+   Nesten alt på siden avdekkes av en IntersectionObserver. Fyrer den
+   aldri — gammel nettleser, skjult fane, virtualisert tid i et
+   test- eller forhåndsvisningsmiljø — ville siden stått nesten tom,
+   og en tom side er en verre feil enn en side uten animasjon.
+   Halvsekundet etter at siden er lastet sjekkes det om observeren har
+   meldt seg. Har den ikke, avdekkes alt med én gang, uten koreografi.
+   Dette er den eneste kodebiten på siden som ikke er der for å
+   forklare noe — den er der for at forklaringen skal være synlig.  */
+setTimeout(function nodutgang(){
+  if(ioLevende) return;
+  document.documentElement.classList.add("avdekket");
+  document.querySelectorAll(".rise").forEach(e=>e.classList.add("in"));
+  document.querySelectorAll(".card").forEach(c=>{ c.classList.add("in"); c._tegn(); });
+  document.querySelectorAll(".ticks").forEach(t=>t.classList.add("in"));
+  if($("endPhoto")) $("endPhoto").classList.add("in");
+  if(yngreFerdig) yngreFerdig();
+  // Grafen degraderes som i den rolige versjonen: alle fire kurver med
+  // én gang, markøren på plass, ingen stegsekvens. Merk at showCurve()
+  // ikke kan brukes her — den venter på requestAnimationFrame, og i et
+  // miljø der observeren er død er ofte rAF det også. Da ville kurvene
+  // stått med full stroke-dashoffset, altså usynlige. Settes direkte.
+  SERIES.forEach(s=>{
+    drawn.add(s.id);
+    s.el.classList.add("on","drawn"); s.el.style.strokeDashoffset = 0;
+    s.tl.classList.add("on");
+  });
+  $("extrap").classList.add("on");
+  marker.classList.add("on"); $("hint").classList.add("on");
+  document.querySelectorAll(".rows .r").forEach(r=>r.classList.remove("mute"));
+  $("sticky").dataset.lit = "1"; $("sticky").dataset.lag = $("sticky").dataset.lag || "a";
+  if(DEBUG) console.warn("[nødutgang] IntersectionObserver meldte seg aldri. Alt avdekket.");
+}, 500);
+
+/* ═══ HENDELSER E2–E15 ════════════════════════════════════
+   Rene tellinger, ingen personlige data, ingenting i URL-en.
+   De legges på window.dataLayer. Hvilket verktøy som plukker dem
+   opp er ikke bestemt — derfor ligger de her og ikke i en SDK.  */
+(function(){
+  // E2 — referrer-type, ikke referrer. Vi trenger å vite om lenka
+  // virker, ikke hvor noen har vært.
+  let type = "ingen";
+  if(document.referrer){
+    try{ type = new URL(document.referrer).host === location.host ? "intern" : "ekstern"; }
+    catch(_){ type = "ekstern"; }
+  }
+  spor("page_view",{referrer_type:type});
+
+  // E3
+  const onFirstScroll = ()=>{
+    if(window.scrollY > 100){
+      sporEn("scroll_start");
+      removeEventListener("scroll", onFirstScroll);
+    }
+  };
+  addEventListener("scroll", onFirstScroll, {passive:true});
+
+  // E4 — «50 % synlig i minst ett sekund». For seksjoner som er
+  // høyere enn skjermen kan aldri halve seksjonen være synlig, så
+  // målet er halve *skjermen* eller halve seksjonen, den minste.
+  const timere = new Map();
+  const kapIO = new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      const k = e.target.dataset.kap;
+      if(e.isIntersecting){
+        if(!timere.has(k)) timere.set(k, setTimeout(()=>{
+          sporEn("chapter_view", {kapittel:+k}, "kap"+k);
+          if(e.target.dataset.retest) sporEn("retest_section_view");    // E11
+        }, 1000));
+      }else{
+        clearTimeout(timere.get(k)); timere.delete(k);
+      }
+    });
+  /* rootMargin i stedet for en terskelliste. Terskler er relative til
+     ELEMENTETS areal: .scrolly er 6 658 px mot en 812 px viewport, så
+     maks oppnåelig ratio er 0,12 — alt over .15 kunne aldri fyre, og
+     kapittel 3 kunne miste hendelsen helt avhengig av scrollfart.
+     -25% oppe og nede betyr «dekker den midterste halvparten av
+     skjermen», som er det kommentaren over alltid har ment. */
+  }, {rootMargin:"-25% 0px -25% 0px", threshold:0});
+  document.querySelectorAll("[data-kap]").forEach(s=>kapIO.observe(s));
+
+  // E5
+  const grafIO = new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting){ sporEn("graph_reached"); grafIO.disconnect(); } });
+  }, {threshold:.5});
+  grafIO.observe(document.querySelector(".plot"));
+
+  // E14 — bunnen nådd. Tid rapporteres i sekunder, og §12.3 sier
+  // median, ikke gjennomsnitt, når den brukes.
+  const bunn = document.querySelector(".foot");
+  if(bunn){
+    const io = new IntersectionObserver(es=>{
+      es.forEach(e=>{
+        if(!e.isIntersecting) return;
+        sporEn("page_complete",{sekunder: Math.round((performance.now()-T_START)/1000)});
+        io.disconnect();
+      });
+    }, {threshold:.5});
+    io.observe(bunn);
+  }
+})();
+
+})();
+</script>
+</body>
+</html>
