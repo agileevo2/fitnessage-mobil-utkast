@@ -359,8 +359,11 @@ p{margin:0}
    -52svh gir den et halvt skjermbilde på å komme til ro først. */
 .steps{position:relative;margin-top:-52vh;margin-top:-52svh;pointer-events:none}
 .rolig .steps{pointer-events:auto}
-.step{height:88vh;height:88svh}
-.step:last-child{height:104vh;height:104svh}
+/* 88svh var et helt skjermbilde per kurve. Kurven tegnes på under
+   ett sekund, så halvparten er rikelig — og fem steg à 88 var 4,4
+   skjermer bare til grafen. */
+.step{height:42vh;height:42svh}
+.step:last-child{height:56vh;height:56svh}
 .step__sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* Under 700 px skjermhøyde er den sticky kolonnen presset: 56 px
@@ -489,8 +492,12 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
    paletten er de like for alle fire — hver seriefarge klarer 4,5:1
    mot flaten og duger som bokstav. Variabelen står igjen fordi den
    dagen en serie får en mørkere farge, er dette stedet å skille dem. */
-.card{--ct:var(--c);position:relative;min-height:88vh;min-height:88svh;display:flex;flex-direction:column;justify-content:center;
-      padding:30px 0 34px;scroll-snap-align:center;overflow:hidden}
+/* min-height var 88svh — 715 px — fra da kortet inneholdt en minigraf.
+   Innholdet er nå 452 px, så resten var tom luft ganget med tre. Snappen
+   står, for den er det som gjør at kortene lander pent; den trenger bare
+   ikke et helt skjermbilde å lande i. */
+.card{--ct:var(--c);position:relative;display:flex;flex-direction:column;justify-content:center;
+      padding:34px 0 38px;scroll-snap-align:center;overflow:hidden}
 .card+.card{border-top:1px solid var(--border)}
 /* lysvask i kortets egen seriefarge — samme mekanikk som i grafen,
    så fargen betyr det samme her som der: én egenskap */
@@ -500,7 +507,7 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
       transition:opacity 900ms var(--ease-both)}
 .card.in .card__lite{opacity:.20}
 
-.card__media{position:relative;z-index:1;margin:0 0 22px;height:min(25vh,208px);height:min(25svh,208px);overflow:hidden;
+.card__media{position:relative;z-index:1;margin:0 0 22px;height:min(19vh,152px);height:min(19svh,152px);overflow:hidden;
       border-top:2px solid var(--c)}
 .card__media img{width:100%;height:100%;object-fit:cover;display:block;
       filter:saturate(.96) contrast(1.08) brightness(1.06);
@@ -527,41 +534,9 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
 .card__kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ct);margin-bottom:9px}
 .card h3{font-size:22px;line-height:1.18;font-weight:400;letter-spacing:-.01em;margin-bottom:12px}
 .card__p{color:var(--text-2);max-width:34ch}
-.card__ey{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ct);
-      margin-bottom:6px;display:flex;align-items:center;gap:8px}
-.card__ey::after{content:"";flex:1 1 auto;height:1px;background:linear-gradient(90deg,var(--ct),transparent);opacity:.4}
 .card__tid{font-size:15.5px;line-height:1.5;color:var(--text-muted);max-width:34ch}
 
-/* kurveutsnitt fra hovedgrafen — samme data, samme farge */
-.mini{margin:20px 0 22px;padding:13px 13px 11px;border:1px solid var(--border);
-      border-radius:var(--radius-sm);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012))}
-.mini svg{display:block;width:100%;height:auto;overflow:visible}
-.mini .mline{fill:none;stroke-width:2.2;stroke-linecap:round}
-.mini .mline--main{stroke:var(--c)}
-.mini .mline--ghost{stroke:var(--cg,var(--text-faint));opacity:.5}
-.mini .mtail{stroke-dasharray:4 4}
-.mini .mdraw{transition:stroke-dashoffset 620ms var(--ease-both)}
-.mini .mdot{stroke:#0A0A0C;stroke-width:1.8;transition:cy 420ms var(--ease-out),cx 420ms var(--ease-out)}
-.mini .mdot--main{fill:var(--c)} .mini .mdot--ghost{fill:var(--cg,var(--text-faint));opacity:.75}
-.mini .mrule{stroke:rgba(255,255,255,.16);stroke-width:1;stroke-dasharray:2 3;
-      transition:transform 420ms var(--ease-out)}
-.mini .mgrid{stroke:rgba(255,255,255,.06);stroke-width:1}
-.mini .max{fill:#7E7E80;font-size:10px;font-family:inherit;letter-spacing:.04em}
-.mini__chips{display:flex;gap:8px;margin-top:11px}
-.mini__chips button{flex:1 1 0;min-height:44px;padding:0 6px;background:transparent;
-      border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-muted);
-      font:inherit;font-size:14px;cursor:pointer;-webkit-tap-highlight-color:transparent;
-      transition:border-color var(--dur-micro),color var(--dur-micro),background var(--dur-micro)}
-.mini__chips button[aria-pressed="true"]{border-color:var(--c);color:#fff;background:rgba(255,255,255,.05)}
-.mini__rows{margin-top:11px}
-.mini__row{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text-2);padding:2px 0}
-.mini__row i{width:8px;height:8px;border-radius:2px;flex:none;background:var(--c)}
-.mini__row--ghost{color:var(--text-muted)}
-.mini__row--ghost i{background:var(--cg,var(--text-faint));opacity:.75}
-.mini__row span{flex:1 1 auto;min-width:0}
-.mini__row b{font-weight:400;color:#fff;font-variant-numeric:tabular-nums}
-.mini__row--ghost b{color:var(--text-muted)}
-.mini__note{margin-top:9px;font-size:13px;line-height:1.45;color:var(--text-faint);letter-spacing:.01em}
+/* kurveutsnitt fra hovedgrafen — samme data, samme farge */ .mini .mdot--ghost{fill:var(--cg,var(--text-faint));opacity:.75}
 
 .k4__bind{margin:6px auto 0;padding-top:34px;padding-bottom:82px;font-size:22px;line-height:1.3;
       color:var(--text);border-top:1px solid var(--border)}
@@ -625,7 +600,7 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
    grunnfarge FØRST, deretter blur. Uten grunnfargen ville hvit tekst
    på et lyst parti bli uleselig, og backdrop-filter alene garanterer
    ingen kontrast. @supports gir en tettere plate der blur mangler. */
-.turn{min-height:100vh;min-height:100svh;display:flex;align-items:center;position:relative;overflow:hidden;
+.turn{min-height:66vh;min-height:66svh;display:flex;align-items:center;position:relative;overflow:hidden;
       padding:64px 0}
 .bakbilde{position:absolute;inset:0;z-index:0;pointer-events:none}
 .bakbilde img{width:100%;height:100%;object-fit:cover;display:block;
@@ -812,19 +787,13 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
 @keyframes feie{from{background-position:120% 0}to{background-position:-40% 0}}
 .sig.pust{text-shadow:0 0 26px rgba(133,255,182,.45);transition:text-shadow 900ms var(--ease-both)}
 .avdekket .sig span,.rolig .sig span{opacity:1;transform:none;transition-delay:0s}
-.end__photo{margin:0;height:min(46vh,400px);height:min(46svh,400px);overflow:hidden;position:relative}
-.end__photo img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;
-      transform:scale(1.07);transition:transform 1600ms var(--ease-out)}
-.end__photo.in img{transform:scale(1)}
-.end__photo::after{content:"";position:absolute;inset:0;
-      background:linear-gradient(180deg,rgba(10,10,12,.55),rgba(10,10,12,0) 34%,#0A0A0C 96%)}
 
 /* Medieflatene følger tekstkolonnen på store skjermer. §9.1: siden skal
    se ut som den er laget for mobil, også når den ikke vises på mobil.
    `width:100%` er ikke overflødig: kortet er en flex-kolonne, og auto-
    marginer på et flex-element slår av `stretch`. Uten bredden krympet
    bildet til 103 px — bildets eget sideforhold ved 208 px høyde. */
-.card__media,.k5 .band,.k6 .band,.end__photo{width:100%;max-width:560px;margin-inline:auto}
+.card__media,.k6 .band{width:100%;max-width:560px;margin-inline:auto}
 
 
 .cta{padding:4px 0 0}
@@ -1194,7 +1163,7 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
 <section class="k4" id="k4" data-kap="4" aria-labelledby="k4h">
   <div class="k4__head wrap">
     <h2 id="k4h" class="rise">Tre egenskaper.<br>Tre deler av historien.</h2>
-    <p class="fine rise" data-d="1">Samme kurver som over. Trykk på en alder.</p>
+    <p class="fine rise" data-d="1">Dette er de tre Fitness Age måler.</p>
   </div>
 
   <div class="cards" id="cards">
@@ -1212,23 +1181,9 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
         <p class="card__p"><span class="setn" style="--i:0">Styrke er kraften kroppen klarer å lage.</span>
            <span class="setn" style="--i:1">Den er med hver gang du løfter, bærer, skyver eller
            reiser deg fra en stol.</span></p>
-        <div class="mini">
-          <svg class="minisvg" viewBox="0 0 300 92" aria-hidden="true"></svg>
-          <div class="mini__chips" role="group" aria-label="Velg alder for kurveutsnittet">
-            <button type="button" data-age="40" aria-pressed="false">40 år</button>
-            <button type="button" data-age="60" aria-pressed="true">60 år</button>
-            <button type="button" data-age="80" aria-pressed="false">80 år</button>
-          </div>
-          <div class="mini__rows">
-            <p class="mini__row"><i></i><span>Muskelstyrke</span><b data-v="main">—</b></p>
-            <p class="mini__row mini__row--ghost"><i></i><span>Muskelmasse</span><b data-v="ghost">—</b></p>
-          </div>
-          <p class="mini__note">Modellert nivå i prosent av nivået ved 20–30 år.</p>
-        </div>
       </div>
 
       <div class="card__over wrap rise">
-        <p class="card__ey">Over tid</p>
         <p class="card__tid">Å ha musklene i behold er ikke det samme som å ha kraften.</p>
       </div>
     </article>
@@ -1246,23 +1201,9 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
         <p class="card__p"><span class="setn" style="--i:0">Eksplosivitet er evnen til å utvikle kraft
            raskt.</span> <span class="setn" style="--i:1">Det er forskjellen på å klare å reise seg,
            og å reise seg kjapt.</span></p>
-        <div class="mini">
-          <svg class="minisvg" viewBox="0 0 300 92" aria-hidden="true"></svg>
-          <div class="mini__chips" role="group" aria-label="Velg alder for kurveutsnittet">
-            <button type="button" data-age="40" aria-pressed="false">40 år</button>
-            <button type="button" data-age="60" aria-pressed="true">60 år</button>
-            <button type="button" data-age="80" aria-pressed="false">80 år</button>
-          </div>
-          <div class="mini__rows">
-            <p class="mini__row"><i></i><span>Eksplosiv kraft</span><b data-v="main">—</b></p>
-            <p class="mini__row mini__row--ghost"><i></i><span>Muskelstyrke</span><b data-v="ghost">—</b></p>
-          </div>
-          <p class="mini__note">Modellert nivå i prosent av nivået ved 20–30 år.</p>
-        </div>
       </div>
 
       <div class="card__over wrap rise">
-        <p class="card__ey">Over tid</p>
         <p class="card__tid">Eksplosiviteten begynner å skille lag med maksimal styrke allerede rundt
            40 år.</p>
       </div>
@@ -1281,24 +1222,9 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
         <p class="card__p"><span class="setn" style="--i:0">Balanse er evnen til å holde kontroll — og
            hente den tilbake når du mister den.</span> <span class="setn" style="--i:1">Den jobber i
            bakgrunnen i nesten alt du gjør.</span></p>
-        <div class="mini">
-          <svg class="minisvg" viewBox="0 0 300 92" aria-hidden="true"></svg>
-          <div class="mini__chips" role="group" aria-label="Velg alder for kurveutsnittet">
-            <button type="button" data-age="40" aria-pressed="false">40 år</button>
-            <button type="button" data-age="60" aria-pressed="true">60 år</button>
-            <button type="button" data-age="80" aria-pressed="false">80 år</button>
-          </div>
-          <div class="mini__rows">
-            <p class="mini__row"><i></i><span>Balanse*</span><b data-v="main">—</b></p>
-            <p class="mini__row mini__row--ghost"><i></i><span>Muskelmasse</span><b data-v="ghost">—</b></p>
-          </div>
-          <p class="mini__note">Modellert nivå i prosent av nivået ved 20–30 år.
-             * Balansekapasitet — se om datagrunnlaget.</p>
-        </div>
       </div>
 
       <div class="card__over wrap rise">
-        <p class="card__ey">Over tid</p>
         <p class="card__tid">Den egenskapen de færreste tenker på å følge med på.</p>
       </div>
     </article>
@@ -1308,26 +1234,6 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
   <p class="k4__bind wrap rise">Tre egenskaper. Ett tall.<br>Det er hele ideen.</p>
 </section>
 
-<!-- ═══════════════ KAPITTEL 5 — SYNLIG FREMGANG ═══════════════ -->
-<section class="k5" id="k5" data-kap="5" aria-labelledby="k5h">
-  <div class="wrap">
-    <h2 id="k5h" class="rise">Når fremgang blir synlig,<br>blir trening morsommere.</h2>
-  </div>
-  <figure class="band">
-    <img src="media/mestring.webp" width="675" height="1200" loading="lazy"
-         alt="En kvinne ler etter å ha fullført en test." decoding="async">
-  </figure>
-  <div class="wrap">
-    <p class="rise">Det er lett å trene i månedsvis uten å vite om det virker.</p>
-    <p class="rise" data-d="1"><span class="setn setn--drop" style="--i:0">Speilet lyver,</span>
-       <span class="setn setn--drop" style="--i:1">vekta svarer på feil spørsmål,</span>
-       <span class="setn setn--drop" style="--i:2">og formen føles forskjellig fra dag til dag.</span></p>
-    <p class="lead rise" data-d="2">En måling gjør fremgangen konkret.</p>
-
-    
-    <p class="fine rise" style="margin-top:26px">Resultatene sier hva som er verdt å følge opp.</p>
-  </div>
-</section>
 
 <!-- ═══════════════ KAPITTEL 6a — VENDEPUNKTET ═══════════════ -->
 <section class="turn" id="turn" data-kap="6" aria-label="Vendepunkt">
@@ -1393,11 +1299,6 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
       </div>
     </div>
   </div>
-
-  <figure class="end__photo" id="endPhoto">
-    <img src="media/smil.webp" width="675" height="1200" loading="lazy"
-         alt="Nært portrett av en kvinne som ler etter en test." decoding="async">
-  </figure>
 
   <div class="cta wrap">
     
@@ -1681,8 +1582,8 @@ var ORDBOK = {
    "Not you.",
  "Alle fire egenskapene kan trenes — også de som faller raskest.":
    "All four qualities can be trained — including the ones that fall fastest.",
- "Samme kurver som over. Trykk på en alder.":
-   "Same curves as above. Tap an age.",
+ "Dette er de tre Fitness Age måler.":
+   "These are the three Fitness Age measures.",
  "Å ha musklene i behold er ikke det samme som å ha kraften.":
    "Keeping the muscle is not the same as keeping the force.",
  "Den egenskapen de færreste tenker på å følge med på.":
@@ -2571,158 +2472,7 @@ if(!reduced.matches){
    KAPITTEL 4–7
    ═══════════════════════════════════════════════════════════ */
 
-/* ═══ KURVEUTSNITT I KORTENE ══════════════════════════════
-   Samme LUT som hovedgrafen. Ikke nye tall, ikke nye påstander —
-   samme kurve, beskåret til den ene egenskapen kortet handler om,
-   med nabokurven som kortets «over tid»-linje sammenligner med.  */
-const MW=300, MH=92, MP={l:4,r:4,t:10,b:16};
-const mx = a => MP.l + (a-20)/80*(MW-MP.l-MP.r);
-const my = v => (MH-MP.b) - v/100*(MH-MP.b-MP.t);
-function mpath(s,a0,a1){
-  let d="";
-  for(let a=a0;a<=a1;a++) d += (a===a0?"M":"L")+mx(a).toFixed(1)+" "+my(val(s,a)).toFixed(1);
-  return d;
-}
 
-/* liten opptelling så tallet skifter i stedet for å hoppe */
-function tellTil(el, til){
-  const fra = parseInt(el.textContent,10);
-  const ferdig = ()=>{ el.textContent = pct(til); };
-  if(reduced.matches || isNaN(fra) || document.hidden){ ferdig(); return; }
-  const t0=performance.now(), D=380;
-  (function tick(now){
-    const t=Math.min(1,(now-t0)/D), e=1-Math.pow(1-t,3);
-    el.textContent = pct(fra + (til-fra)*e);
-    if(t<1) requestAnimationFrame(tick);
-  })(t0);
-  // requestAnimationFrame stopper hvis fanen legges i bakgrunnen midt i
-  // animasjonen. Da skal tallet likevel ende riktig, ikke stå på et
-  // halvveis tall. En timer går videre der rAF ikke gjør det.
-  setTimeout(ferdig, D + 140);
-}
-
-document.querySelectorAll(".card").forEach(card=>{
-  const main  = SERIES[+card.dataset.s-1];
-  const ghost = SERIES[+card.dataset.ghost-1];
-  const svg   = card.querySelector(".minisvg");
-
-  svg.innerHTML =
-    `<line class="mgrid" x1="${MP.l}" y1="${my(100)}" x2="${MW-MP.r}" y2="${my(100)}"/>
-     <line class="mgrid" x1="${MP.l}" y1="${my(0)}"   x2="${MW-MP.r}" y2="${my(0)}"/>
-     <text class="max" x="${MP.l}" y="${MH-4}">20 år</text>
-     <text class="max" x="${MW-MP.r}" y="${MH-4}" text-anchor="end">100 år</text>
-     <text class="max" x="${MP.l}" y="${my(100)-3}">100 %</text>
-     <line class="mrule" x1="${mx(20)}" y1="${my(100)-6}" x2="${mx(20)}" y2="${my(0)+4}"/>
-     <path class="mline mline--ghost" d="${mpath(ghost,20,90)}"/>
-     <path class="mline mline--ghost mtail" d="${mpath(ghost,90,100)}"/>
-     <path class="mline mline--main"  d="${mpath(main,20,90)}"/>
-     <path class="mline mline--main mtail" d="${mpath(main,90,100)}"/>
-     <circle class="mdot mdot--ghost" r="3.4"/>
-     <circle class="mdot mdot--main"  r="3.9"/>`;
-
-  const rule  = svg.querySelector(".mrule");
-  const dMain = svg.querySelector(".mdot--main"), dGh = svg.querySelector(".mdot--ghost");
-  const vMain = card.querySelector('[data-v="main"]'), vGh = card.querySelector('[data-v="ghost"]');
-
-  // hovedstrekene tegnes når kortet kommer inn; halene er stiplet
-  // fra før og skal ikke spises av en dashoffset-animasjon
-  [svg.querySelector(".mline--ghost"), svg.querySelector(".mline--main")].forEach((p,i)=>{
-    const L = p.getTotalLength();
-    p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
-    p.classList.add("mdraw");
-    p.style.transitionDelay = (i*140)+"ms";
-  });
-  card._tegn = ()=>{ svg.querySelectorAll(".mdraw").forEach(p=>p.style.strokeDashoffset=0); };
-
-  function settAlder(a, anim){
-    card.dataset.age = a;
-    rule.style.transform = "translateX("+(mx(a)-mx(20)).toFixed(2)+"px)";
-    dMain.setAttribute("cx", mx(a).toFixed(1)); dMain.setAttribute("cy", my(val(main,a)).toFixed(1));
-    dGh.setAttribute("cx",  mx(a).toFixed(1)); dGh.setAttribute("cy",  my(val(ghost,a)).toFixed(1));
-    if(anim){ tellTil(vMain, Math.round(val(main,a))); tellTil(vGh, Math.round(val(ghost,a))); }
-    else{ vMain.textContent = pct(val(main,a)); vGh.textContent = pct(val(ghost,a)); }
-    card.querySelectorAll(".mini__chips button").forEach(b=>
-      b.setAttribute("aria-pressed", +b.dataset.age===a ? "true" : "false"));
-  }
-  card.querySelectorAll(".mini__chips button").forEach(b=>{
-    b.addEventListener("click", ()=>settAlder(+b.dataset.age, true));
-  });
-  card._settAlder = settAlder;   // brukes igjen ved språkbytte
-  settAlder(60, false);
-});
-
-/* Snap-punktet flyttes etter hvor høyt kortet faktisk ble.
-   Et kort som er høyere enn skjermen kan ikke sentreres — da havner
-   både bildet og siste linje utenfor. Da er toppen riktig feste.
-   Målt på 375 × 667 er kortene 783–827 px, altså alltid høyere enn
-   skjermen på små telefoner og omtrent like høye på store. */
-function snapFeste(){
-  const vh = window.innerHeight;
-  const kort = [...document.querySelectorAll(".card")];
-  // les alt først, skriv etterpå: les-skriv-les-skriv i samme løkke ga
-  // tre tvungne layouts av hele dokumentet
-  const vil = kort.map(c => c.getBoundingClientRect().height > vh - 24 ? "start" : "center");
-  kort.forEach((c,i)=>{ if(c.style.scrollSnapAlign !== vil[i]) c.style.scrollSnapAlign = vil[i]; });
-}
-if(!reduced.matches){
-  snapFeste();
-  /* resize fyrer på Android hver gang URL-linja glir inn eller ut, altså
-     ved hvert retningsskifte i scrollen. Å skrive om snap-punkter på
-     rot-scrolleren midt i en scroll kan gi et rykk. Bare ekte
-     breddeendringer skal utløse ny måling — og først når den er over. */
-  let sisteBredde = window.innerWidth, snapT = 0;
-  addEventListener("resize", ()=>{
-    if(window.innerWidth === sisteBredde) return;
-    sisteBredde = window.innerWidth;
-    clearTimeout(snapT); snapT = setTimeout(snapFeste, 150);
-  }, {passive:true});
-}
-
-/* kortene inn: lysvask, bildet slipper zoomen, tekst i trapp, kurve tegnes.
-   I rolig versjon er det ingenting å vente på — da står alt fra start,
-   og kurvene skal ikke ligge usynlige og vente på en observer. */
-if(reduced.matches){
-  document.querySelectorAll(".card").forEach(c=>{ c.classList.add("in"); c._tegn(); });
-}else{
-  const cardIO = new IntersectionObserver(es=>{
-    es.forEach(e=>{
-      if(!e.isIntersecting) return;
-      e.target.classList.add("in");
-      setTimeout(()=>e.target._tegn(), 260);
-      cardIO.unobserve(e.target);
-    });
-  }, {threshold:.3});
-  document.querySelectorAll(".card").forEach(c=>cardIO.observe(c));
-}
-
-/* ═══ PUNKTLISTER MED STAGGER ════════════════════════════ */
-const tickIO = new IntersectionObserver(es=>{
-  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); tickIO.unobserve(e.target); } });
-}, {threshold:.2});
-document.querySelectorAll(".ticks").forEach(t=>tickIO.observe(t));
-
-
-
-/* ═══ SIGNATUREN ═════════════════════════════════════════
-   Ordene først, så lyset, så pusten. Lyset starter når siste ord har
-   landet — ellers feier det over noe som ikke er der ennå. */
-(function(){
-  const sig = $("sig");
-  if(!sig || reduced.matches) return;
-  const io = new IntersectionObserver(es=>{
-    es.forEach(e=>{
-      if(!e.isIntersecting) return;
-      io.disconnect();
-      sig.classList.add("in");
-      setTimeout(()=>sig.classList.add("feier"), 3*150 + 520);
-      setTimeout(()=>{
-        sig.classList.remove("feier");     // gi fargen tilbake til teksten
-        sig.classList.add("pust");
-      }, 3*150 + 520 + 1150);
-    });
-  }, {threshold:.7});
-  io.observe(sig);
-})();
 
 /* ═══ TALLET SOM RULLER NED ═══════════════════════════════
    Rekkefølgen er «50 → blir mint → ruller ned til 45», ikke alt på én
@@ -2789,7 +2539,6 @@ let yngreFerdig = null;
 const inIO = new IntersectionObserver(es=>{
   es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); inIO.unobserve(e.target); } });
 }, {threshold:.4});
-if($("endPhoto")) inIO.observe($("endPhoto"));
 
 /* ═══ KALENDERPÅMINNELSE ══════════════════════════════════
    Hele fila lages i nettleseren. Ingenting sendes noe sted, og
@@ -3132,9 +2881,8 @@ setTimeout(function nodutgang(){
   if(ioLevende) return;
   document.documentElement.classList.add("avdekket");
   document.querySelectorAll(".rise").forEach(e=>e.classList.add("in"));
-  document.querySelectorAll(".card").forEach(c=>{ c.classList.add("in"); c._tegn(); });
+  document.querySelectorAll(".card").forEach(c=>c.classList.add("in"));
   document.querySelectorAll(".ticks").forEach(t=>t.classList.add("in"));
-  if($("endPhoto")) $("endPhoto").classList.add("in");
   if(yngreFerdig) yngreFerdig();
   // Grafen degraderes som i den rolige versjonen: alle fire kurver med
   // én gang, markøren på plass, ingen stegsekvens. Merk at showCurve()
