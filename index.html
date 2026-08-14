@@ -1331,12 +1331,19 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
     <div class="nivaa rise" data-d="1">
       <p class="nivaa__sp" id="nivaaSp">Hvor erfaren er du med trening?</p>
       <div class="nivaa__valg" role="group" aria-labelledby="nivaaSp">
+        <!-- Ukene sto her som undertekst. De er fjernet 14. august på beskjed,
+             og det har en bivirkning verdt å vite: 5/7/10 var det ENESTE stedet
+             RETEST-tallene sto synlig på flata, og de er ikke fagfellevurdert
+             (RETEST_GODKJENT=False i byggeporten). Sida påstår dem ikke lenger.
+             data-uker driver fortsatt datoen i kalenderfila, og den datoen står
+             i klartekst i bekreftelsen under knappen — så valget får fortsatt
+             en synlig konsekvens, bare etter at brukeren har tatt det. -->
         <button type="button" data-nivaa="nybegynner" data-uker="5" aria-pressed="true">
-          <b>Nybegynner</b><span>5 uker</span></button>
+          <b>Nybegynner</b></button>
         <button type="button" data-nivaa="viderekommen" data-uker="7" aria-pressed="false">
-          <b>Viderekommen</b><span>7 uker</span></button>
+          <b>Viderekommen</b></button>
         <button type="button" data-nivaa="proff" data-uker="10" aria-pressed="false">
-          <b>Proff</b><span>10 uker</span></button>
+          <b>Proff</b></button>
       </div>
     </div>
 
