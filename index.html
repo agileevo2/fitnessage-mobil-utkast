@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A0A0C">
 <title>Fitness Age — resultatet ditt er startstreken</title>
-<meta name="description" content="Fitness Age måler styrke, eksplosivitet og balanse, og gjør
-      resultatet til ett tall du kan følge over tid. Test igjen og se om treningen virker.">
+<meta name="description" content="Styrke, eksplosivitet og balanse påvirker hvordan kroppen din
+      fungerer. Fitness Age viser hvor du står i dag, og hvor du har mest å hente.">
 
 <link rel="canonical" href="https://agileevo2.github.io/fitnessage-mobil-utkast">
 <meta property="og:type" content="website">
@@ -16,7 +16,7 @@
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:url" content="https://agileevo2.github.io/fitnessage-mobil-utkast">
 <meta property="og:title" content="Fitness Age — resultatet ditt er startstreken">
-<meta property="og:description" content="Styrke, eksplosivitet og balanse — målt, ikke gjettet.">
+<meta property="og:description" content="Alderen i passet kan du ikke endre. Hvordan kroppen din fungerer, kan du gjøre noe med.">
 <meta property="og:image" content="https://agileevo2.github.io/fitnessage-mobil-utkast/media/del.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -938,9 +938,16 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
   <div class="hero__inner wrap">
     <p class="eyebrow rise" data-d="0">Fitness Age</p>
     <h1 class="rise" data-d="1">Resultatet ditt<br>er startstreken.</h1>
-    <p class="lede rise" data-d="2"><span class="setn" style="--i:0">Fitness Age gjør styrke,
-       eksplosivitet og balanse enklere å forstå.</span>
-       <span class="setn" style="--i:1">Test igjen senere, og se om treningen virker.</span></p>
+    <!-- Sto tidligere: «Fitness Age gjør styrke, eksplosivitet og balanse enklere
+         å forstå. Test igjen senere, og se om treningen virker.» Det er argumentet
+         om at VI har forenklet noe. Oppdragsgiver ba 14. august om at det flyttes
+         bak — det er sekundært, og det ligger nå i kapittel 2, etter kortene.
+         Det som skal stå først er hvorfor dette betyr noe for leseren.
+         Linja under er oppdragsgivers egen formulering, og den holder seg på
+         funksjonssiden av grensa: ingenting om helse, risiko eller sykdom, bare
+         at det finnes noe hun kan gjøre noe med. -->
+    <p class="lede rise" data-d="2"><span class="setn" style="--i:0">Alderen i passet kan du ikke endre.</span>
+       <span class="setn" style="--i:1">Hvordan kroppen din fungerer, kan du gjøre noe med.</span></p>
     <p class="cue rise" data-d="3">
       <svg width="13" height="17" viewBox="0 0 13 17" fill="none" aria-hidden="true">
         <path d="M6.5 1v14M1.5 10.5 6.5 15.5l5-5" stroke="currentColor" stroke-width="1.3"
@@ -950,43 +957,6 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
   </div>
 </header>
 
-<!-- ═══════════════ KAPITTEL 2 — ETT TALL ═══════════════ -->
-<section class="k2" id="k2" data-kap="2" aria-labelledby="k2h">
-  <div class="k2__grad" aria-hidden="true"></div>
-  <div class="k2__in wrap">
-    <h2 id="k2h" class="rise">Ett tall.<br>En tydelig retning.</h2>
-
-    <figure class="device rise" data-d="1">
-      <div class="device__frame">
-        <video id="resultat" playsinline muted loop preload="none"
-               poster="media/resultat-poster.webp"
-               aria-label="Animasjon av en Fitness Age-resultatside. Ett hovedtall øverst, og under det tre delmålinger: hopp, drag og balanse.">
-          <source src="media/resultat.mp4" type="video/mp4">
-        </video>
-      </div>
-      <!-- WCAG 2.2.2, nivå A: bevegelse som starter av seg selv, varer over
-           fem sekunder og står sammen med annet innhold må kunne stoppes.
-           Videoen er 9,2 s og går i løkke. Den rolige versjonen dekker bare
-           dem som har satt systemflagget — dette dekker resten.
-           To faste tekster i HTML, ikke én tekst byttet fra JS: språkbytteren
-           samler tekstnodene ved oppstart og skriver dem tilbake fra den
-           norske kilden, så en JS-satt etikett ville blitt overskrevet ved
-           første språkbytte. -->
-      <button type="button" class="vidpaus" id="vidpaus" aria-pressed="false"
-              aria-controls="resultat"><span data-nar="av">Pause</span><span
-              data-nar="på">Spill av</span></button>
-      <figcaption>Eksempel på en resultatside. Tallene er ikke dine.</figcaption>
-    </figure>
-
-    <p class="rise" data-d="1"><span class="setn setn--drop" style="--i:0">Kilo.</span>
-       <span class="setn setn--drop" style="--i:1">Centimeter.</span>
-       <span class="setn setn--drop" style="--i:2">Sekunder.</span>
-       <span class="setn setn--drop" style="--i:3">Watt.</span>
-       <span class="setn setn--drop" style="--i:4">Mye å holde styr på.</span></p>
-    <p class="lead rise" data-d="2">Fitness Age samler det i ett tall du husker.</p>
-    <p class="fine rise" data-d="3" style="margin-top:20px">Ett tall forteller ikke alt. Men det gjør utviklingen lettere å følge.</p>
-  </div>
-</section>
 
 <!-- ═══════════════ KAPITTEL 3 — GRAFEN ═══════════════ -->
 <section class="k3-intro wrap" aria-labelledby="k3h">
@@ -1163,6 +1133,13 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
   <div class="loft wrap">
     <p class="loft__h rise">Kurvene viser et gjennomsnitt.<br>Ikke deg.</p>
     <p class="loft__p rise" data-d="1">Alle fire egenskapene kan trenes — også de som faller raskest.</p>
+    <!-- Oppdragsgivers §3: resultatet skal leses som et øyeblikksbilde, ikke en
+         dom, og et svakt område som et konkret forbedringsområde. Briefen ba
+         også om at kortene skulle svare på «hva kan et svakt resultat
+         indikere» — men «indikere» er diagnosespråk, og det er holdt ute.
+         Svaret hører hjemme her, én gang, som mulighet i stedet for
+         diagnose. Det er den ærlige versjonen av samme spørsmål. -->
+    <p class="loft__p rise" data-d="2">Et svakt område er ingen dom. Det er der du har mest å hente.</p>
   </div>
 </section>
 
@@ -1184,14 +1161,15 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
       </figure>
       <div class="card__in wrap">
         <p class="card__kick">Styrke</p>
-        <h3 id="c1h">Hvor mye kraft kan du produsere?</h3>
-        <p class="card__p"><span class="setn" style="--i:0">Styrke er kraften kroppen klarer å lage.</span>
-           <span class="setn" style="--i:1">Den er med hver gang du løfter, bærer, skyver eller
-           reiser deg fra en stol.</span></p>
+        <h3 id="c1h">Hvor mye kraft klarer kroppen din å lage?</h3>
+        <p class="card__p"><span class="setn" style="--i:0">Styrke er kraften kroppen din klarer å lage.</span>
+           <span class="setn" style="--i:1">Den er med hver gang du løfter, bærer, skyver eller reiser deg fra en stol.</span>
+           <span class="setn" style="--i:2">To fulle handleposer opp en trapp er den samme kraften.</span>
+           <span class="setn" style="--i:3">Musklene kan være der uten at kraften er det.</span></p>
       </div>
 
       <div class="card__over wrap rise">
-        <p class="card__tid">Å ha musklene i behold er ikke det samme som å ha kraften.</p>
+        <p class="card__tid">Kraft kan bygges. Blir den større, flytter tallet seg neste gang du tester.</p>
       </div>
     </article>
 
@@ -1204,15 +1182,15 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
       </figure>
       <div class="card__in wrap">
         <p class="card__kick">Eksplosivitet</p>
-        <h3 id="c2h">Hvor raskt kan du bruke kraften din?</h3>
-        <p class="card__p"><span class="setn" style="--i:0">Eksplosivitet er evnen til å utvikle kraft
-           raskt.</span> <span class="setn" style="--i:1">Det er forskjellen på å klare å reise seg,
-           og å reise seg kjapt.</span></p>
+        <h3 id="c2h">Hvor raskt får du tak i kraften?</h3>
+        <p class="card__p"><span class="setn" style="--i:0">Styrke er hvor mye kraft du har.</span>
+           <span class="setn" style="--i:1">Eksplosivitet er hvor fort du får tak i den.</span>
+           <span class="setn" style="--i:2">Det er forskjellen på å klare å reise seg, og å reise seg raskt.</span>
+           <span class="setn" style="--i:3">De to skiller lag tidligere enn folk tror — rundt 40 år holder styrken seg mens farten avtar.</span></p>
       </div>
 
       <div class="card__over wrap rise">
-        <p class="card__tid">Eksplosiviteten begynner å skille lag med maksimal styrke allerede rundt
-           40 år.</p>
+        <p class="card__tid">Fart kan trenes for seg. Da får du lettere tak i kraften du allerede har.</p>
       </div>
     </article>
 
@@ -1225,14 +1203,15 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
       </figure>
       <div class="card__in wrap">
         <p class="card__kick">Balanse</p>
-        <h3 id="c3h">Hvor godt kan du kontrollere kroppen?</h3>
-        <p class="card__p"><span class="setn" style="--i:0">Balanse er evnen til å holde kontroll — og
-           hente den tilbake når du mister den.</span> <span class="setn" style="--i:1">Den jobber i
-           bakgrunnen i nesten alt du gjør.</span></p>
+        <h3 id="c3h">Hvor godt holder du kroppen der du vil?</h3>
+        <p class="card__p"><span class="setn" style="--i:0">Balanse er kroppens evne til å holde seg der du vil ha den.</span>
+           <span class="setn" style="--i:1">Den jobber i bakgrunnen i nesten alt du gjør.</span>
+           <span class="setn" style="--i:2">Å stå på ett bein mens du trekker på en sokk, å snu deg raskt uten å tenke på det.</span>
+           <span class="setn" style="--i:3">Av de fire er det balanse som endrer seg mest gjennom livet.</span></p>
       </div>
 
       <div class="card__over wrap rise">
-        <p class="card__tid">Den egenskapen de færreste tenker på å følge med på.</p>
+        <p class="card__tid">Balanse kan trenes. Blir den bedre, står du stødigere når du strekker deg eller snur deg.</p>
       </div>
     </article>
 
@@ -1241,6 +1220,44 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
   <p class="k4__bind wrap rise">Tre egenskaper. Ett tall.<br>Det er hele ideen.</p>
 </section>
 
+
+<!-- ═══════════════ KAPITTEL 2 — ETT TALL ═══════════════ -->
+<section class="k2" id="k2" data-kap="2" aria-labelledby="k2h">
+  <div class="k2__grad" aria-hidden="true"></div>
+  <div class="k2__in wrap">
+    <h2 id="k2h" class="rise">Ett tall.<br>En tydelig retning.</h2>
+
+    <figure class="device rise" data-d="1">
+      <div class="device__frame">
+        <video id="resultat" playsinline muted loop preload="none"
+               poster="media/resultat-poster.webp"
+               aria-label="Animasjon av en Fitness Age-resultatside. Ett hovedtall øverst, og under det tre delmålinger: hopp, drag og balanse.">
+          <source src="media/resultat.mp4" type="video/mp4">
+        </video>
+      </div>
+      <!-- WCAG 2.2.2, nivå A: bevegelse som starter av seg selv, varer over
+           fem sekunder og står sammen med annet innhold må kunne stoppes.
+           Videoen er 9,2 s og går i løkke. Den rolige versjonen dekker bare
+           dem som har satt systemflagget — dette dekker resten.
+           To faste tekster i HTML, ikke én tekst byttet fra JS: språkbytteren
+           samler tekstnodene ved oppstart og skriver dem tilbake fra den
+           norske kilden, så en JS-satt etikett ville blitt overskrevet ved
+           første språkbytte. -->
+      <button type="button" class="vidpaus" id="vidpaus" aria-pressed="false"
+              aria-controls="resultat"><span data-nar="av">Pause</span><span
+              data-nar="på">Spill av</span></button>
+      <figcaption>Eksempel på en resultatside. Tallene er ikke dine.</figcaption>
+    </figure>
+
+    <p class="rise" data-d="1"><span class="setn setn--drop" style="--i:0">Kilo.</span>
+       <span class="setn setn--drop" style="--i:1">Centimeter.</span>
+       <span class="setn setn--drop" style="--i:2">Sekunder.</span>
+       <span class="setn setn--drop" style="--i:3">Watt.</span>
+       <span class="setn setn--drop" style="--i:4">Mye å holde styr på.</span></p>
+    <p class="lead rise" data-d="2">Fitness Age samler det i ett tall du husker.</p>
+    <p class="fine rise" data-d="3" style="margin-top:20px">Ett tall forteller ikke alt. Men det gjør utviklingen lettere å følge.</p>
+  </div>
+</section>
 
 <!-- ═══════════════ KAPITTEL 6a — VENDEPUNKTET ═══════════════ -->
 <section class="turn" id="turn" data-kap="6" aria-label="Vendepunkt">
@@ -1493,6 +1510,40 @@ function sporEn(navn, felt, nokkel){
    grafen, kortene, tabellen og aria-etikettene er satt.            */
 
 var ORDBOK = {
+ "Hvor mye kraft klarer kroppen din å lage?":
+   "How much force can your body produce?",
+ "Styrke er kraften kroppen din klarer å lage.":
+   "Strength is the force your body can produce.",
+ "To fulle handleposer opp en trapp er den samme kraften.":
+   "Two full bags of shopping up a flight of stairs is that same force.",
+ "Musklene kan være der uten at kraften er det.":
+   "The muscle can still be there when the force is not.",
+ "Kraft kan bygges. Blir den større, flytter tallet seg neste gang du tester.":
+   "Force can be built. As it grows, the number moves the next time you test.",
+ "Hvor raskt får du tak i kraften?":
+   "How quickly can you reach your force?",
+ "Styrke er hvor mye kraft du har.":
+   "Strength is how much force you have.",
+ "Eksplosivitet er hvor fort du får tak i den.":
+   "Power is how quickly you can reach it.",
+ "Det er forskjellen på å klare å reise seg, og å reise seg raskt.":
+   "It is the difference between managing to stand up, and standing up fast.",
+ "De to skiller lag tidligere enn folk tror — rundt 40 år holder styrken seg mens farten avtar.":
+   "The two part ways earlier than people think — around 40, strength holds while speed drops off.",
+ "Fart kan trenes for seg. Da får du lettere tak i kraften du allerede har.":
+   "Speed can be trained on its own. Then the force you already have becomes easier to reach.",
+ "Hvor godt holder du kroppen der du vil?":
+   "How well do you hold your body where you want it?",
+ "Balanse er kroppens evne til å holde seg der du vil ha den.":
+   "Balance is your body's ability to stay where you want it.",
+ "Å stå på ett bein mens du trekker på en sokk, å snu deg raskt uten å tenke på det.":
+   "Standing on one leg to pull on a sock; turning quickly without thinking about it.",
+ "Av de fire er det balanse som endrer seg mest gjennom livet.":
+   "Of the four, balance is the one that changes most through life.",
+ "Balanse kan trenes. Blir den bedre, står du stødigere når du strekker deg eller snur deg.":
+   "Balance can be trained. As it improves, you stand steadier when you reach or turn.",
+ "Et svakt område er ingen dom. Det er der du har mest å hente.":
+   "A weak area is not a verdict. It is where you have the most to gain.",
  "Eksempel":
    "Example",
  "Pause":
@@ -1529,10 +1580,10 @@ var ORDBOK = {
    "That is why the number means something. 300 watts on its own says little. 300 watts compared with what is typical for someone of your body size and age says something.",
  "Det er ikke en rangering. Sammenligningen gir tallet en skala; den plasserer deg ikke på en liste. Siden viser deg aldri hvordan du ligger an mot andre medlemmer, og motstanderen din er ditt eget forrige resultat.":
    "It is not a ranking. The comparison gives the number a scale; it does not place you on a list. This page never shows you how you compare with other members, and your opponent is your own previous result.",
- "Fitness Age gjør styrke, eksplosivitet og balanse enklere å forstå.":
-   "Fitness Age makes strength, power and balance easier to understand.",
- "Test igjen senere, og se om treningen virker.":
-   "Test again later and see whether your training is working.",
+ "Alderen i passet kan du ikke endre.":
+   "The age in your passport is fixed.",
+ "Hvordan kroppen din fungerer, kan du gjøre noe med.":
+   "How well it works is not.",
  "Muskelmasse, styrke, eksplosivitet og balanse utvikler seg forskjellig gjennom livet.":
    "Muscle mass, strength, power and balance change differently through life.",
  "Det er derfor Fitness Age ser på mer enn én egenskap.":
