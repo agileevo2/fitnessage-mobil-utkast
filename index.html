@@ -542,16 +542,8 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
       color:var(--text);border-top:1px solid var(--border)}
 
 /* ═══ KAPITTEL 5 — SYNLIG FREMGANG ═══════════════════════ */
-.k5{padding:8px 0 88px}
-.k5 h2{font-size:clamp(29px,8.4vw,37px);line-height:1.14;margin-bottom:22px}
 /* Bildebåndene ligger utenfor .wrap og er full bredde i seg selv.
    Negative marginer her ga 24 px horisontal scroll — §9.1 tåler ikke det. */
-.k5 .band{margin:0 0 24px;height:min(26vh,224px);height:min(26svh,224px);overflow:hidden;position:relative}
-.k5 .band img{width:100%;height:100%;object-fit:cover;object-position:50% 24%;display:block;
-      filter:saturate(.96) contrast(1.06)}
-.k5 .band::after{content:"";position:absolute;inset:0;
-      background:linear-gradient(180deg,rgba(10,10,12,.5),rgba(10,10,12,0) 40%,rgba(10,10,12,.62))}
-.k5 p+p{margin-top:17px}
 .lead{font-size:19px;line-height:1.4;color:#fff}
 
 /* «slik det føles» mot «slik det måles» — poenget i seksjonen,
@@ -709,48 +701,29 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
    to blobber med harde kanter; med det blir de én vask. Derfor har
    glødene et gjennomsiktig ytterstopp også — faller blur bort, skal
    flata fortsatt se ment ut, ikke halvferdig. */
-.glod{position:absolute;inset:0;z-index:0;pointer-events:none;background:#191C1A}
-.glod i,.glod b{position:absolute;inset:0;display:block}
-/* Geometrien er regnet om, ikke kopiert. Deres glød er r=505 px med
-   senter 305/79 i et 1080×1920-lerret — altså radius 46,8 % av bredda,
-   senter 28 % inn og 4 % ned. Prosent på `circle` er ugyldig CSS, så
-   den står som ellipse med begge radiene oppgitt; under sløret er den
-   lille ellipsiteten usynlig. Senteret er flyttet til 10 % fordi denne
-   seksjonen ikke har en topplinje å gjemme kjernen bak — lå den på 4 %,
-   havnet all minten over teksten og ut av skjermen. */
-.glod i:first-child{background:radial-gradient(ellipse 47% 36% at 28% 10%,
-      rgba(133,255,182,.80) 0%,rgba(133,255,182,.80) 30%,
-      rgba(47,124,83,.80) 68%,rgba(47,124,83,0) 88%)}
-.glod i+i{background:radial-gradient(ellipse 47% 36% at 122% 10%,#0A0A0C 54%,#28282A 100%);
-      mix-blend-mode:screen;opacity:.5}
-/* Sløret er det som gjør glødet mulig å ha tekst over. Det blurrer
-   kjernen utover og snitter den mot det mørke rundt — uten det er rå
-   mint på 80 % en flate hvit tekst ikke kan stå på i det hele tatt.
-   160 px hos dem er 160 av 1080 piksler bredde; oversatt til 375 blir
-   det 55. Å skrive 160 her var en enhetsfeil, og den gjorde flata så
-   utvasket at glødet forsvant helt. */
-.glod b{background:rgba(255,255,255,.05)}
-@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .glod b{-webkit-backdrop-filter:blur(55px);backdrop-filter:blur(55px)}
-}
-/* Bare en bunnfade, så seksjonen møter sida under seg. Ingen skrim over
-   glødet — den forrige varianten hadde en, og den la 88 % sort over
-   hele flata for å verne kontrast som glødet ikke truet. */
-.glod::after{content:"";position:absolute;inset:0;
-      background:linear-gradient(180deg,rgba(10,10,12,0) 52%,rgba(10,10,12,.6) 86%,#0A0A0C 100%)}
-/* Over-varianten ligger på et FOTO, ikke på en tom flate. Tre forskjeller:
-   ingen ugjennomsiktig grunnfarge (den ville dekket bildet), mix-blend-mode
-   screen så glødet leser som et lys i rommet i stedet for et lag foran det,
-   og ingen backdrop-filter — å blurre bakgrunnen her ville blurret motivet.
-   Uten sløret må mykheten ligge i gradienten selv, derfor flere stopp. */
-.glod--over{background:none;z-index:1}
-.glod--over i:first-child{mix-blend-mode:screen;opacity:.62;
+/* Glodet, lest ut av Alphateks «Session / Result»-skjerm. Geometrien er
+   regnet om, ikke kopiert: deres radial er r=505 px med senter 305/79 i et
+   1080x1920-lerret, altsa radius 46,8 % av bredda, 28 % inn og 4 % ned.
+   Prosent pa `circle` er ugyldig CSS, sa den star som ellipse.
+
+   Bare over-varianten finnes na. Den ugjennomsiktige versjonen la pa
+   resultatskjermen i kapittel 7 og ble tatt ut 14. august — den skulle vaere
+   helt svart. Grunnfargen #191C1A, det morke screen-laget og blur-sloret
+   horte til den, og er borte med den. Star det igjen CSS som beskriver en
+   variant som ikke finnes, leser neste person den som noe i bruk.
+
+   Her ligger glodet pa et FOTO. Derfor mix-blend-mode screen, sa det leser
+   som et lys i rommet og ikke som et lag foran motivet — og derfor ingen
+   backdrop-filter, som ville blurret motivet selv. Uten slor ma mykheten
+   ligge i gradienten, derfor de fem stoppene. */
+.glod{position:absolute;inset:0;z-index:1;pointer-events:none}
+.glod i{position:absolute;inset:0;display:block}
+.glod i:first-child{mix-blend-mode:screen;opacity:.62;
       background:radial-gradient(ellipse 62% 42% at 26% 16%,
       rgba(133,255,182,.62) 0%,rgba(110,225,160,.50) 22%,
       rgba(70,165,112,.34) 46%,rgba(47,124,83,.16) 68%,rgba(47,124,83,0) 86%)}
-.glod--over i+i{mix-blend-mode:normal;opacity:.5;
+.glod i+i{opacity:.5;
       background:linear-gradient(180deg,rgba(10,10,12,0) 34%,rgba(10,10,12,.5) 78%,rgba(10,10,12,.86) 100%)}
-.glod--over::after{content:none}
 
 .end__1{position:relative}
 .end__1 .wrap{position:relative;width:100%}
