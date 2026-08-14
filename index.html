@@ -1419,7 +1419,8 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
       Sett en påminnelse om ny test
       <span class="btn__plus" aria-hidden="true">+</span>
     </button>
-    <p class="fine">Legger et varsel i kalenderen din. Ingenting lagres hos oss.</p>
+    <p class="fine">Legger et varsel i kalenderen din. Kalenderfila lages på telefonen
+       din og sendes ikke til oss.</p>
     <p class="ok" id="icsOk" role="status" aria-live="polite"></p>
 
     <button type="button" class="lnk" id="btnBack">
@@ -1471,8 +1472,36 @@ var DEBUG = /[?&]debug\b/.test(location.search);
 function spor(navn, felt){
   var p = Object.assign({event:navn}, felt || {});
   (window.dataLayer = window.dataLayer || []).push(p);
+  tilMaalepunkt(p);
   if(DEBUG) console.info("[analyse]", p);
 }
+
+/* ═══ HVOR HENDELSENE SKAL ══════════════════════════════════
+   dataLayer er alltid sluttpunktet. Er MAALEPUNKT satt i tillegg,
+   sendes hver hendelse også dit med sendBeacon.
+
+   Sett MAALEPUNKT bare hvis «Alphatek brukeranalyse» er et eget
+   endepunkt. Er det Google Tag Manager eller GA4, skal den stå tom
+   — da holder det å legge inn container-snutten, for hendelsene
+   ligger alt på dataLayer i det formatet GTM leser.
+
+   sendBeacon, ikke fetch: den overlever at sida lukkes, og det er
+   nettopp da tidsmålingen sendes. fetch blir avbrutt.              */
+var MAALEPUNKT = "";        // ← f.eks. "https://analyse.alphatek.no/hendelse"
+
+function tilMaalepunkt(p){
+  if(!MAALEPUNKT) return;
+  try{
+    var kropp = new Blob([JSON.stringify(p)], {type:"application/json"});
+    if(!navigator.sendBeacon || !navigator.sendBeacon(MAALEPUNKT, kropp)){
+      // Reserve for nettlesere uten sendBeacon. keepalive gjør det
+      // samme for fetch, men bare opp til 64 kB — rikelig her.
+      fetch(MAALEPUNKT, {method:"POST", body:kropp, keepalive:true,
+                         mode:"no-cors"}).catch(function(){});
+    }
+  }catch(_){}
+}
+
 /* én gang per nøkkel. Nøkkelen er navnet om ikke annet er sagt —
    chapter_view trenger én per kapittel, ikke én i alt. */
 function sporEn(navn, felt, nokkel){
@@ -1481,6 +1510,64 @@ function sporEn(navn, felt, nokkel){
   SPORT[k] = 1;
   spor(navn, felt);
 }
+
+/* ═══ TID PÅ SIDA ═══════════════════════════════════════════
+   Sendes som SUMMERBARE BITER, ikke som ett tall til slutt. Hver
+   gang sida skjules, sendes tida som er gått siden forrige gang.
+
+   Hvorfor biter: målingen har ingen økt-id — ingen cookie, ingen
+   localStorage, ingenting som kan knytte to hendelser til samme
+   besøk. Det er et valg. Men uten en id kan verktøyet ikke gruppere,
+   og da må hvert tall stå på egne bein. Sender vi biter, blir
+   regnestykket en ren addisjon:
+
+       tid i alt        = SUM(sekunder_synlig)
+       snitt per besøk  = SUM(sekunder_synlig) / ANTALL(page_view)
+
+   Sender vi i stedet ett tall ved første skjuling, mister vi all tid
+   for den som bytter app og kommer tilbake — og det er halve
+   telefonbruken. Sender vi ett kumulativt tall hver gang, dobbelt-
+   teller verktøyet, siden det ikke vet at bitene hører sammen.
+
+   «synlig» teller bare tid dokumentet var synlig. Fanen som ligger
+   åpen i lomma teller ikke. «totalt» er klokketid siden last, og
+   sendes med for å kunne se forholdet.
+
+   visibilitychange og pagehide, ikke beforeunload/unload: iOS Safari
+   fyrer ofte ikke unload når man bytter app eller lukker fanen, og
+   dette leses på telefon. pagehide fyrer, også inn i tilbake/fram-
+   bufferet.                                                        */
+(function(){
+  var synligFra = document.visibilityState === "visible" ? performance.now() : null;
+  var sendtSum  = 0;   // hvor mye synlig tid som alt er rapportert
+  var synligSum = 0;   // hvor mye synlig tid som er målt i alt
+  var del       = 0;
+
+  function samle(){
+    if(synligFra !== null){
+      synligSum += performance.now() - synligFra;
+      synligFra = null;
+    }
+  }
+  function send(){
+    samle();
+    var bit = synligSum - sendtSum;
+    if(bit < 250) return;          // under et kvart sekund er støy
+    sendtSum = synligSum;
+    del++;
+    spor("page_time", {
+      del:              del,
+      sekunder_synlig:  Math.round(bit / 100) / 10,
+      sekunder_totalt:  Math.round((performance.now() - T_START) / 100) / 10
+    });
+  }
+
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden") send();
+    else if(synligFra === null) synligFra = performance.now();
+  });
+  addEventListener("pagehide", send);
+})();
 
 /* ═══════════════════════════════════════════════════════════
    SPRÅK — norsk og engelsk i samme fil
@@ -1846,8 +1933,8 @@ var ORDBOK = {
    "Close portrait of a woman laughing after a test.",
  "Sett en påminnelse om ny test":
    "Set a reminder for a new test",
- "Legger et varsel i kalenderen din. Ingenting lagres hos oss.":
-   "Adds an alert to your calendar. Nothing is stored with us.",
+ "Legger et varsel i kalenderen din. Kalenderfila lages på telefonen din og sendes ikke til oss.":
+   "Adds an alert to your calendar. The file is created on your phone and never sent to us.",
  "Påminnelsen er lastet ned. Åpne den for å legge den i kalenderen. Datoen er {dato}.":
    "The reminder has been downloaded. Open it to add it to your calendar. The date is {date}.",
  "Kalenderfila kunne ikke lages i denne nettleseren. Skriv datoen ned i stedet: {dato}.":
