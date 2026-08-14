@@ -554,6 +554,36 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
    Etiketten ble slettet, de 2 pikslene sto igjen, og den dempede noten
    leste seg som en fjerde setning i avsnittet over i stedet for som den
    egne blokka den fortsatt er kodet som. */
+/* Kraft-mot-tid-figuren. Bevisst uten tallverdier: den viser et prinsipp.
+   Strøkbredden er 2 i et 300-enheters viewBox som rendres rundt 327 px, altså
+   ca 1,8 px reelt — tynt nok til å ikke konkurrere med teksten, tykt nok til
+   å leses på en telefon. */
+.kraftfig{margin:18px 0 0}
+.kraftfig svg{display:block;width:100%;height:auto;overflow:visible}
+.kfAkse{stroke:rgba(255,255,255,.16);stroke-width:1}
+.kfKurve{fill:none;stroke:var(--s2);stroke-width:2;stroke-linecap:round}
+.kfTak{stroke:var(--s2);stroke-width:1;stroke-dasharray:3 4;opacity:.5}
+.kfBratt{stroke:var(--s3);stroke-width:2;stroke-linecap:round}
+.kfNavn{font-family:inherit;font-size:11px;letter-spacing:.02em}
+.kfNmaks{fill:var(--s2)}
+.kfNeks{fill:var(--s3)}
+.kfSub{font-size:9.5px;opacity:.72;letter-spacing:.08em;text-transform:uppercase}
+.kfAkseNavn{font-family:inherit;font-size:9.5px;fill:var(--text-faint);
+      letter-spacing:.09em;text-transform:uppercase}
+.kraftfig figcaption{margin-top:8px;font-size:12.5px;line-height:1.45;color:var(--text-faint)}
+/* Kurvene tegnes når kortet avdekkes, i samme rekkefølge som poenget:
+   den eksplosive kommer først, som er hele saken.
+   pathLength="1" på banene gjør at dasharray og dashoffset regnes i
+   normaliserte enheter. Uten det måtte hver banes faktiske lengde måles i
+   JS, og en CSS-only strektegning ville ikke tegnet i det hele tatt. */
+.kfKurve{stroke-dasharray:1;stroke-dashoffset:1;
+      transition:stroke-dashoffset 900ms var(--ease-out)}
+.kfBratt{stroke-dasharray:1;stroke-dashoffset:1;
+      transition:stroke-dashoffset 620ms var(--ease-out)}
+.card.in .kfBratt{stroke-dashoffset:0;transition-delay:240ms}
+.card.in .kfKurve{stroke-dashoffset:0;transition-duration:1250ms;transition-delay:420ms}
+.rolig .kfKurve,.rolig .kfBratt{stroke-dashoffset:0;transition:none}
+
 .card__over{position:relative;z-index:1;margin-top:16px}
 .card__in>*{opacity:0;transform:translateY(14px);
       transition:opacity 520ms var(--ease-out),transform 520ms var(--ease-out)}
@@ -1163,7 +1193,7 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
         <p class="card__kick">Styrke</p>
         <h3 id="c1h">Hvor mye kraft klarer kroppen din å lage?</h3>
         <p class="card__p"><span class="setn" style="--i:0">Styrke er kraften kroppen din klarer å lage.</span>
-           <span class="setn" style="--i:1">Den er med hver gang du løfter, bærer, skyver eller reiser deg fra en stol.</span>
+           <span class="setn" style="--i:1">Den er med hver gang du løfter, bærer, skyver eller drar.</span>
            <span class="setn" style="--i:2">To fulle handleposer opp en trapp er den samme kraften.</span>
            <span class="setn" style="--i:3">Musklene kan være der uten at kraften er det.</span></p>
       </div>
@@ -1187,6 +1217,43 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
            <span class="setn" style="--i:1">Eksplosivitet er hvor fort du får tak i den.</span>
            <span class="setn" style="--i:2">Det er forskjellen på å klare å reise seg, og å reise seg raskt.</span>
            <span class="setn" style="--i:3">De to skiller lag tidligere enn folk tror — rundt 40 år holder styrken seg mens farten avtar.</span></p>
+
+        <!-- Oppdragsgiver ba om at skillet maksimal/eksplosiv styrke skulle bli
+             tydelig «på en enkel og visuell måte».
+
+             FØRSTE FORSØK VAR GALT, og feilen er verdt å vite om: jeg tegnet to
+             kurver som krysset hverandre. Det antyder at maksimal og eksplosiv
+             styrke er to forskjellige ting som måles over tid. De er ikke det.
+             De er to LESNINGER AV SAMME kraft-tid-kurve — hvor høyt den kommer,
+             og hvor bratt den stiger. Én kurve med to avlesninger er både
+             enklere og sant.
+
+             Fargene er hovedgrafens: gull-06 er styrkekurven, purple-light den
+             eksplosive. Ingen tallverdier på aksene — dette er et prinsipp. -->
+        <figure class="kraftfig">
+          <svg viewBox="0 0 300 116" role="img" aria-labelledby="kfTit kfDesc">
+            <title id="kfTit">Kraft mot tid</title>
+            <desc id="kfDesc">Én kurve som viser kraft som stiger over tid. Hvor høyt kurven
+              kommer, er den maksimale styrken. Hvor bratt den stiger i starten, er den
+              eksplosive styrken. Det er to avlesninger av samme kurve.</desc>
+            <line class="kfAkse" x1="34" y1="92" x2="292" y2="92"></line>
+            <line class="kfAkse" x1="34" y1="14" x2="34" y2="92"></line>
+            <!-- taket, altså den maksimale -->
+            <line class="kfTak" x1="34" y1="26" x2="292" y2="26"></line>
+            <!-- stigningen i starten, altså den eksplosive -->
+            <line class="kfBratt" pathLength="1" x1="34" y1="92" x2="98" y2="36"></line>
+            <path class="kfKurve" pathLength="1"
+                  d="M34 92C58 68 74 52 104 44C146 33 196 28 244 26.6C266 26.1 280 26 292 26"></path>
+            <text class="kfNavn kfNmaks" x="290" y="20" text-anchor="end">Maksimal styrke</text>
+            <text class="kfNavn kfNmaks kfSub" x="290" y="39" text-anchor="end">hvor høyt</text>
+            <text class="kfNavn kfNeks" x="106" y="60">Eksplosiv styrke</text>
+            <text class="kfNavn kfNeks kfSub" x="106" y="74">hvor bratt</text>
+            <text class="kfAkseNavn" x="0" y="0" transform="translate(14 55) rotate(-90)"
+                  text-anchor="middle">kraft</text>
+            <text class="kfAkseNavn" x="163" y="109" text-anchor="middle">tid</text>
+          </svg>
+          <figcaption>Samme kurve, to avlesninger. Prinsippet, ikke måledata.</figcaption>
+        </figure>
       </div>
 
       <div class="card__over wrap rise">
@@ -1551,6 +1618,24 @@ var ORDBOK = {
    "Balance can be trained. As it improves, you stand steadier when you reach or turn.",
  "Et svakt område er ingen dom. Det er der du har mest å hente.":
    "A weak area is not a verdict. It is where you have the most to gain.",
+ "Kraft mot tid":
+   "Force against time",
+ "Én kurve som viser kraft som stiger over tid. Hvor høyt kurven kommer, er den maksimale styrken. Hvor bratt den stiger i starten, er den eksplosive styrken. Det er to avlesninger av samme kurve.":
+   "One curve showing force rising over time. How high the curve reaches is the maximum strength. How steeply it rises at the start is the explosive strength. They are two readings of the same curve.",
+ "hvor høyt":
+   "how high",
+ "hvor bratt":
+   "how steep",
+ "Maksimal styrke":
+   "Maximum strength",
+ "Eksplosiv styrke":
+   "Explosive strength",
+ "kraft":
+   "force",
+ "tid":
+   "time",
+ "Samme kurve, to avlesninger. Prinsippet, ikke måledata.":
+   "One curve, two readings. The principle, not measured data.",
  "Eksempel":
    "Example",
  "Pause":
@@ -1597,8 +1682,8 @@ var ORDBOK = {
    "That is why Fitness Age looks at more than one quality.",
  "Styrke er kraften kroppen klarer å lage.":
    "Strength is the force your body can produce.",
- "Den er med hver gang du løfter, bærer, skyver eller reiser deg fra en stol.":
-   "It is there every time you lift, carry, push or stand up from a chair.",
+ "Den er med hver gang du løfter, bærer, skyver eller drar.":
+   "It is there every time you lift, carry, push or pull.",
  "Eksplosivitet er evnen til å utvikle kraft raskt.":
    "Power is the ability to produce force quickly.",
  "Det er forskjellen på å klare å reise seg, og å reise seg kjapt.":
