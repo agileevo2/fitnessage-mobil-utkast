@@ -5,9 +5,10 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A0A0C">
-<title>Fitness Age — resultatet ditt er startstreken</title>
-<meta name="description" content="Styrke, eksplosivitet og balanse påvirker hvordan kroppen din
-      fungerer. Fitness Age viser hvor du står i dag, og hvor du har mest å hente.">
+<title>Fitness Age — slik forstår du resultatet ditt</title>
+<meta name="description" content="Styrke, eksplosivitet og balanse sier mye om hvordan kroppen din
+      fungerer i hverdagen. Forstå de tre egenskapene, hvorfor de måles, og hvordan du kan
+      forbedre dem.">
 
 <link rel="canonical" href="https://agileevo2.github.io/fitnessage-mobil-utkast">
 <meta property="og:type" content="website">
@@ -15,12 +16,16 @@
 <meta property="og:locale" content="nb_NO">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:url" content="https://agileevo2.github.io/fitnessage-mobil-utkast">
-<meta property="og:title" content="Fitness Age — resultatet ditt er startstreken">
-<meta property="og:description" content="Alderen i passet kan du ikke endre. Hvordan kroppen din fungerer, kan du gjøre noe med.">
+<meta property="og:title" content="Fitness Age — slik forstår du resultatet ditt">
+<meta property="og:description" content="Styrke, eksplosivitet og balanse sier mye om hvordan kroppen din fungerer i hverdagen.">
+<!-- ADVARSEL: media/del.jpg har «Resultatet ditt er startstreken» trykket inn i
+     selve bildet. Den setningen finnes ikke lenger på sida, så delingskortet
+     sier noe annet enn flata det peker til. Bildet må lages på nytt før
+     publisering; alt-teksten under er allerede den nye. -->
 <meta property="og:image" content="https://agileevo2.github.io/fitnessage-mobil-utkast/media/del.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Fitness Age. Resultatet ditt er startstreken.">
+<meta property="og:image:alt" content="Fitness Age. Slik forstår du resultatet ditt.">
 <meta name="twitter:card" content="summary_large_image">
 
 <link rel="icon" href="media/ikon.svg" type="image/svg+xml">
@@ -154,7 +159,9 @@ p{margin:0}
         radial-gradient(92% 46% at 4% -6%, rgba(246,180,94,.30), transparent 64%)}
 .hero__inner{position:relative;z-index:2}
 .hero h1{font-size:clamp(38px,11.6vw,52px);line-height:1.06;margin:14px 0 18px}
-.hero .lede{font-size:17px;line-height:1.5;color:var(--text-2);max-width:31ch}
+/* 31ch da ingressen var to korte setninger. Den er nå tre, og på 31ch ble
+   den åtte linjer høy i heroen. 34ch er samme mål som resten av sida. */
+.hero .lede{font-size:16.5px;line-height:1.48;color:var(--text-2);max-width:34ch}
 .hero__logo{position:absolute;top:calc(20px + env(safe-area-inset-top));left:24px;z-index:2;width:104px;opacity:.9}
 .cue{margin-top:34px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-muted);letter-spacing:.02em}
 .cue svg{animation:bob 2.1s var(--ease-both) infinite}
@@ -191,6 +198,19 @@ p{margin:0}
    teksturen oppdateres på hver videoframe */
 .device__frame video{will-change:transform}
 .device figcaption{margin-top:13px;text-align:center;font-size:12.5px;line-height:1.45;color:var(--text-faint)}
+
+/* «Slik blir tallet til» — flyttet opp fra metodepanelet 15. august.
+   Den trenger sin egen avgrensning, ikke bare luft: over den ligger en
+   bildetekst i 12,5 px, og øyet leser et avsnitt som kommer rett etter en
+   bildetekst som mer bildetekst. Flate + kant + mint venstrekant er nok
+   til at den leses som et innskudd. Ingen radius over --radius-sm:
+   designsystemet er «mostly sharp», og dette er ikke et kort. */
+.blitall{margin-top:34px;padding:22px 20px;border:1px solid var(--border);
+      border-left:2px solid var(--mint-dim);border-radius:var(--radius-sm);
+      background:rgba(255,255,255,.035)}
+.blitall h3{font-size:19px;font-weight:400;letter-spacing:-.01em;margin-bottom:13px}
+.blitall p{font-size:15.5px;line-height:1.5;color:var(--text-2);max-width:34ch}
+.blitall p+p{margin-top:14px}
 
 /* ═══ KAPITTEL 3 — GRAFEN ════════════════════════════════ */
 .k3-intro{padding:20px 0 44px}
@@ -261,8 +281,21 @@ p{margin:0}
 .rolig .dots i.neste{animation:none}
 
 /* selve grafen */
-.plot{position:relative;z-index:2;padding:0 12px;flex:0 0 auto}
-.plot svg{display:block;width:100%;height:auto;max-height:min(38vh,300px);max-height:min(38svh,300px);
+/* flex:1 1 auto, ikke 0 0 auto, og det er en rettelse, ikke en finpuss.
+   Bildetekstbåndet under grafen fikk 15. august vesentlig lengre tekst —
+   steg 1 er nå fire–fem linjer mot to. Med et plott som ikke kunne krympe
+   var summen av topplinje + prikker + graf + avlesning + bildetekst større
+   enn 100 svh på 375x667, og .sticky har overflow:hidden. Altså ville de
+   nederste linjene i den lengste bildeteksten blitt klippet bort — usynlig
+   på en laptop, garantert på en liten telefon.
+   Nå tar plottet den plassen som er til overs og gir fra seg det den
+   trenger. height:100% på svg-en leser .plot sin flex-bestemte høyde, og
+   preserveAspectRatio="xMidYMid meet" gjør at grafen skalerer og sentreres
+   i stedet for å strekkes. min-height er gulvet: under 140 px er grafen
+   ikke lenger noe å dra i, og da er det heller bildeteksten som skal vike. */
+.plot{position:relative;z-index:2;padding:0 12px;flex:1 1 auto;min-height:140px;
+      display:flex;align-items:center}
+.plot svg{display:block;width:100%;height:100%;max-height:min(38vh,300px);max-height:min(38svh,300px);
           touch-action:pan-y;overflow:visible;-webkit-tap-highlight-color:transparent}
 
 .grid line{stroke:rgba(255,255,255,.065);stroke-width:1}
@@ -373,7 +406,9 @@ p{margin:0}
 .caption__in{opacity:0;transform:translateY(10px);transition:opacity 380ms var(--ease-out),transform 380ms var(--ease-out)}
 .caption__in.in{opacity:1;transform:none}
 .caption strong{display:block;font-weight:400;font-size:20px;line-height:1.25;letter-spacing:-.01em;margin-bottom:5px}
-.caption span{font-size:15.5px;line-height:1.45;color:var(--text-muted);display:block;max-width:34ch}
+/* 37ch, ikke 34: den lengste bildeteksten er 143 tegn, og hver linje spart
+   er 22 px mindre trykk på den sticky kolonnen. */
+.caption span{font-size:15px;line-height:1.42;color:var(--text-muted);display:block;max-width:37ch}
 .caption b{font-weight:400;color:var(--text-2)}
 
 /* stegene som scroller forbi.
@@ -397,10 +432,14 @@ p{margin:0}
 
 /* Under 700 px skjermhøyde er den sticky kolonnen presset: 56 px
    topplinje + 44 px avlesningsrader + bildetekstbånd går ikke opp mot
-   667 px. Da gir grafen og båndet litt. Målt, ikke gjettet. */
+   667 px. Da gir grafen og båndet litt. Målt, ikke gjettet.
+   Plottet trenger ikke lenger noe tak her — det krymper av seg selv
+   siden det er flex:1 1 auto. Det som må gi er TYPEN i bildeteksten,
+   for det er den som er blitt lengre. */
 @media (max-height:700px){
-  .plot svg{max-height:min(33vh,300px);max-height:min(33svh,300px)}
-  .caption{min-height:84px}
+  .caption{min-height:0}
+  .caption strong{font-size:18px;margin-bottom:4px}
+  .caption span{font-size:13.5px;line-height:1.38;max-width:42ch}
 }
 
 /* ═══ ETTER GRAFEN ═══════════════════════════════════════ */
@@ -504,14 +543,20 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
    biologisk alder. Bare det metodedelen alt slår fast — at alle fire
    egenskapene kan trenes. */
 .loft{padding:34px 0 8px;margin-top:30px;border-top:1px solid var(--mint-dim)}
-.loft__h{font-size:clamp(21px,6vw,24px);line-height:1.24;font-weight:400;letter-spacing:-.01em;
-      margin-bottom:12px}
+/* max-width kom med da linja ble to setninger i stedet for et tobit
+   opptrinn med <br>. Uten den står den over hele 560 px-kolonnen på
+   laptop mens alt annet i blokka står på 34ch. */
+.loft__h{font-size:clamp(20px,5.6vw,23px);line-height:1.24;font-weight:400;letter-spacing:-.01em;
+      margin-bottom:14px;max-width:26ch}
 .loft__p{font-size:16.5px;line-height:1.45;color:var(--text-2);max-width:34ch}
+.loft__p+.loft__p{margin-top:14px}
 
 /* ═══ KAPITTEL 4 — TRE EGENSKAPER ════════════════════════ */
 .k4{padding:78px 0 0}
 .k4 h2{font-size:clamp(30px,8.6vw,38px);line-height:1.12}
-.k4__head p{margin-top:15px}
+/* Var .fine — 13 px, dempet — da linja var «Dette er de tre Fitness Age
+   måler.» Den er nå et brødtekstavsnitt og skal leses som ett. */
+.k4__head p{margin-top:15px;color:var(--text-2);max-width:34ch}
 .cards{margin-top:26px}
 
 /* Snap er «proximity», ikke «mandatory»: fingeren skal aldri
@@ -584,7 +629,8 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
 .card.in .kfKurve{stroke-dashoffset:0;transition-duration:1250ms;transition-delay:420ms}
 .rolig .kfKurve,.rolig .kfBratt{stroke-dashoffset:0;transition:none}
 
-.card__over{position:relative;z-index:1;margin-top:16px}
+/* .card__over lå her: blokka under kortbildet som holdt treningslinja. Alle
+   tre kortene har nå linja inne i .card__in, og regelen er ute. */
 .card__in>*{opacity:0;transform:translateY(14px);
       transition:opacity 520ms var(--ease-out),transform 520ms var(--ease-out)}
 .card.in .card__in>*{opacity:1;transform:none}
@@ -598,12 +644,22 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
 .card__kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ct);margin-bottom:9px}
 .card h3{font-size:22px;line-height:1.18;font-weight:400;letter-spacing:-.01em;margin-bottom:12px}
 .card__p{color:var(--text-2);max-width:34ch}
+/* Kortene har fra 15. august to brødtekstavsnitt: eksempelrekka, og så det
+   avsnittet som sier hva egenskapen er og hvorfor den måles slik. Uten
+   avstand mellom dem leses de som ett langt avsnitt, og eksempelrekka
+   mister sin egen rytme. */
+.card__p+.card__p{margin-top:15px}
 .card__tid{font-size:15.5px;line-height:1.5;color:var(--text-muted);max-width:34ch}
+/* Treningslinja står inne i .card__in i alle tre kortene — over figuren i
+   eksplosivitetskortet, sist i de to andre. Avstanden til brødteksten kom før
+   fra .card__over-blokka og må nå settes her. */
+.card__p+.card__tid{margin-top:15px}
 
 /* kurveutsnitt fra hovedgrafen — samme data, samme farge */ .mini .mdot--ghost{fill:var(--cg,var(--text-faint));opacity:.75}
 
-.k4__bind{margin:6px auto 0;padding-top:34px;padding-bottom:82px;font-size:22px;line-height:1.3;
-      color:var(--text);border-top:1px solid var(--border)}
+/* .k4__bind lå her — bindeleddet mot kapittel 2, med skillelinje over. Teksten
+   er flyttet inn i kapittel 2 og regelen er ute. Avstanden mot neste seksjon
+   dekkes nå av .k2 sin padding-top på 92px, men skillelinja er borte. */
 
 /* ═══ KAPITTEL 5 — SYNLIG FREMGANG ═══════════════════════ */
 /* Bildebåndene ligger utenfor .wrap og er full bredde i seg selv.
@@ -647,6 +703,14 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
    for fem punkter — dette er en spesifikasjonsendring, notert som min. */
 .ticks.in li{opacity:1;transform:none;transition-delay:calc(var(--i) * 80ms)}
 .ticks svg{flex:none;margin-top:5px}
+/* Teksten ligger i et <span> fra 15. august, fordi punktene nå brytes over
+   to linjer på mobil. Uten min-width:0 på flex-barnet kan et langt ord
+   dytte punktet forbi 34ch i stedet for å brytes. */
+.ticks li>span{flex:1 1 auto;min-width:0}
+/* Etiketten i punktet — varigheten og antall uker — er hvit, ikke fet.
+   Vekt 400 er den tyngste vekten fila har; «fet» finnes ikke i Nimbus Sans
+   her, så uthevingen må ligge i farge. */
+.ticks b{font-weight:400;color:#fff}
 .ticks--mint svg{color:var(--mint)}
 .ticks--brand svg{color:var(--brand)}
 
@@ -701,9 +765,15 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
 .k6 .band{height:auto}
 .k6 .band img{height:min(24vh,206px);height:min(24svh,206px)}
 .k6 .band::after{height:min(24vh,206px);height:min(24svh,206px)}
-.core{font-size:22px;line-height:1.3;color:#fff;padding-left:15px;border-left:2px solid var(--mint);
-      margin-bottom:6px}
-.k6 .fine{margin-top:26px}
+/* .core (den løftede linja med mintstrek) og .k6 .fine er tatt ut sammen med
+   setningene de stilte, i forkortingsrunden. Reglene er slettet så de ikke
+   ligger igjen som død CSS i dist. Skal den løftede linja tilbake:
+   font-size:21px, color:#fff, padding-left:15px, border-left:2px solid
+   var(--mint), margin-bottom:22px. */
+/* Brødteksten mellom løftet og punktlista. Kapittel 6b hadde ingen før
+   15. august — det gikk rett fra en løftet linje til to punkter. */
+.k6__p{color:var(--text-2)}
+.k6__p+.k6__p{margin-top:16px}
 
 /* ═══ KAPITTEL 7 — AVSLUTNING ════════════════════════════ */
 .end{position:relative}
@@ -861,7 +931,22 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
 .nivaa__valg button[aria-pressed="true"]{border-color:var(--mint);color:#fff;
       background:rgba(133,255,182,.08)}
 .nivaa__valg button[aria-pressed="true"] span{color:var(--mint)}
-.cta h3{font-size:22px;line-height:1.3;font-weight:400;letter-spacing:-.01em;margin-bottom:20px}
+/* Etikettene er tre–fem ord nå, ikke ett. 12,5 px og litt tettere linje
+   holder alle tre på to linjer i samme høyde på 320 px bredde. */
+.nivaa__valg b{font-size:12.5px;line-height:1.18}
+
+/* Anbefalt intervall, vist før knappen trykkes. Tre setninger i markupen,
+   én synlig — se kommentaren i HTML for hvorfor dette ikke settes fra JS. */
+.nivaa__uker{margin-top:12px;font-size:14.5px;line-height:1.45;color:var(--text-muted)}
+.nivaa__uker::before{content:"→";color:var(--mint);margin-right:8px}
+.nivaa__uker b{font-weight:400;color:var(--mint)}
+.nivaa__uker [data-u]{display:none}
+.nivaa__uker[data-uker="5"]  [data-u="5"],
+.nivaa__uker[data-uker="7"]  [data-u="7"],
+.nivaa__uker[data-uker="10"] [data-u="10"]{display:inline}
+
+.cta h3{font-size:22px;line-height:1.3;font-weight:400;letter-spacing:-.01em;margin-bottom:10px}
+.cta__lede{font-size:15.5px;line-height:1.5;color:var(--text-muted);max-width:34ch;margin-bottom:22px}
 .btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;
       padding:14px 18px;background:var(--mint);color:#0A0A0C;border:0;border-radius:var(--radius-sm);
       font:inherit;font-size:17px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;
@@ -884,6 +969,38 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
 .lnk:hover{color:#fff;border-color:var(--mint)}
 .lnk[hidden]{display:none}   /* display på klassen slår UA-regelen ellers */
 
+/* ═══ SPØRSMÅL OG SVAR ═══
+   Lukket som standard. Lengdebudsjettet er grunnen: sida er rundt 12
+   skjermer, og seks åpne svar ville lagt på nesten to. Lukket koster
+   seksjonen én.
+
+   <details> framfor panelmønsteret i kapittel 3 fordi det ikke trenger
+   JS. Tekstnodene i et lukket <details> ligger i DOM-en og samles opp av
+   språkbytteren på lik linje med resten, så oversettelsen virker uten at
+   noen må huske å åpne noe først.
+
+   44 px: 16+16 px padding rundt en linje på ~23 px gir ~55 px trykkflate
+   på den korteste summary-en. Målt, ikke antatt. */
+.faq{padding:40px 0 4px;margin-top:30px;border-top:1px solid var(--border)}
+.faq h2{margin-bottom:18px}
+.faq__q{border-bottom:1px solid var(--border)}
+.faq__q summary{list-style:none;cursor:pointer;position:relative;
+      padding:16px 34px 16px 0;font-size:16px;line-height:1.45;color:var(--text-2);
+      transition:color var(--dur-micro)}
+.faq__q summary::-webkit-details-marker{display:none}
+.faq__q[open] summary,.faq__q summary:hover{color:#fff}
+/* Krysset er to gradienter, ikke et «+» i markupen. Et plusstegn som
+   tekstnode ville blitt samlet opp av språkbytteren og rapportert som en
+   streng uten oversettelse ved hver ?lang=en&debug=1. Samme grep som
+   .btn__plus og pila i .nivaa__uker. */
+.faq__q summary::after{content:"";position:absolute;right:2px;top:50%;
+      width:13px;height:13px;margin-top:-6.5px;
+      background:linear-gradient(var(--brand),var(--brand)) center/13px 1.5px no-repeat,
+                 linear-gradient(var(--brand),var(--brand)) center/1.5px 13px no-repeat;
+      transition:transform var(--dur-base) var(--ease-out)}
+.faq__q[open] summary::after{transform:rotate(45deg)}
+.faq__q p{padding:0 4px 20px 0;font-size:15px;line-height:1.6;color:var(--text-muted)}
+
 .foot{padding:36px 0 calc(30px + env(safe-area-inset-bottom));margin-top:34px;
       border-top:1px solid var(--border);font-size:13px;color:var(--text-faint);line-height:1.8}
 .foot b{font-weight:400;color:var(--text-muted)}
@@ -894,6 +1011,11 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
 .foot button:hover{color:#fff;border-color:var(--border-strong)}
 /* Lenka finnes ikke ennå. Da later vi ikke som den gjør det. */
 .todo{color:var(--text-faint);border-bottom:1px dashed var(--surface-3);cursor:help}
+/* Ansvarsfraskrivelsen. Mindre enn bunnteksten ellers, men ikke usynlig:
+   11,5 px mot #0A0A0C i --text-faint er 4,9:1, altså over 4,5. Den skal
+   kunne leses av den som leter etter den, og ikke stjele fra handlingen
+   rett over. line-height 1,6 fordi fire linjer i 11,5 px ellers klumper. */
+.ansvar{margin-top:18px;font-size:11.5px;line-height:1.6;color:var(--text-faint);max-width:52ch}
 
 /* ═══ REDUSERT BEVEGELSE ═════════════════════════════════
    Klassen .rolig settes av JS enten fra systeminnstillingen
@@ -939,10 +1061,6 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
 .rolig .end__screen{min-height:0;padding:20px 0}
 .rolig .end__photo{height:min(38vh,320px);height:min(38svh,320px)}
 .rolig .prog{display:none}
-
-.utkast{margin:0 0 34px;padding:12px 14px;border-radius:var(--radius-sm);
-      border:1px solid var(--brand-dim);color:var(--brand);
-      font-size:13px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -965,24 +1083,23 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
 <header class="hero" data-kap="1">
   <div class="hero__media">
     <img src="media/hero-balanse.webp" width="900" height="1600" fetchpriority="high"
-         alt="En kvinne balanserer på ett bein på kraftplata. Skjermen ved siden av viser balansetiden." decoding="async">
+         alt="En kvinne balanserer på ett bein på kraftplata. Skjermen ved siden av viser hvor stødig hun står." decoding="async">
   </div>
   <div class="hero__scrim"></div>
   <div class="hero__glow"></div>
 
   <div class="hero__inner wrap">
     <p class="eyebrow rise" data-d="0">Fitness Age</p>
-    <h1 class="rise" data-d="1">Resultatet ditt<br>er startstreken.</h1>
-    <!-- Sto tidligere: «Fitness Age gjør styrke, eksplosivitet og balanse enklere
-         å forstå. Test igjen senere, og se om treningen virker.» Det er argumentet
-         om at VI har forenklet noe. Oppdragsgiver ba 14. august om at det flyttes
-         bak — det er sekundært, og det ligger nå i kapittel 2, etter kortene.
-         Det som skal stå først er hvorfor dette betyr noe for leseren.
-         Linja under er oppdragsgivers egen formulering, og den holder seg på
-         funksjonssiden av grensa: ingenting om helse, risiko eller sykdom, bare
-         at det finnes noe hun kan gjøre noe med. -->
-    <p class="lede rise" data-d="2"><span class="setn" style="--i:0">Alderen i passet kan du ikke endre.</span>
-       <span class="setn" style="--i:1">Hvordan kroppen din fungerer, kan du gjøre noe med.</span></p>
+    <h1 class="rise" data-d="1">Du har tatt testen.<br>Dette er hva tallet betyr.</h1>
+    <!-- Har stått her før: «Fitness Age gjør styrke, eksplosivitet og balanse
+         enklere å forstå» (forenklingsargumentet, flyttet til kapittel 2), og
+         «Alderen i passet kan du ikke endre / Resultatet ditt er startstreken»
+         (godkjent versjon 15. august tok begge ut).
+         Ingressen er nå en innholdsfortegnelse: hva sida måler, og hva den skal
+         gjøre for leseren. Ingen .setn-spenn — de er for korte fragmenter, og
+         tre setninger som toner inn etter hverandre gjør lesingen tregere. -->
+    <p class="lede rise" data-d="2">Fitness Age måler styrke, eksplosivitet og balanse. Forstå hvorfor
+       disse egenskapene er viktige for deg og hvordan du kan forbedre dem.</p>
     <p class="cue rise" data-d="3">
       <svg width="13" height="17" viewBox="0 0 13 17" fill="none" aria-hidden="true">
         <path d="M6.5 1v14M1.5 10.5 6.5 15.5l5-5" stroke="currentColor" stroke-width="1.3"
@@ -996,9 +1113,8 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
 <!-- ═══════════════ KAPITTEL 3 — GRAFEN ═══════════════ -->
 <section class="k3-intro wrap" aria-labelledby="k3h">
   <h2 id="k3h" class="rise">Kroppen eldes<br>ikke på én måte.</h2>
-  <p class="rise"><span class="setn" style="--i:0">Muskelmasse, styrke, eksplosivitet og balanse
-     utvikler seg forskjellig gjennom livet.</span>
-     <span class="setn" style="--i:1">Det er derfor Fitness Age ser på mer enn én egenskap.</span></p>
+  <p class="rise">Muskelmasse, styrke, eksplosivitet og balanse endrer seg i ulikt tempo gjennom
+     livet. Grafen under viser hvordan egenskapene reduseres over tid.</p>
 </section>
 
 <section class="scrolly" id="scrolly" data-kap="3">
@@ -1060,7 +1176,7 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
         <button type="button" class="r" data-s="1" aria-pressed="false"><i></i><span>Muskelmasse</span><b id="v1">—</b></button>
         <button type="button" class="r" data-s="2" aria-pressed="false"><i></i><span>Muskelstyrke</span><b id="v2">—</b></button>
         <button type="button" class="r" data-s="3" aria-pressed="false"><i></i><span>Eksplosiv kraft</span><b id="v3">—</b></button>
-        <button type="button" class="r" data-s="4" aria-pressed="false"><i></i><span>Balanse*</span><b id="v4">—</b></button>
+        <button type="button" class="r" data-s="4" aria-pressed="false"><i></i><span>Balanse</span><b id="v4">—</b></button>
       </div>
       <div class="cues">
         <p class="hint" id="hint">
@@ -1084,15 +1200,15 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
   <!-- stegene. Teksten ligger i DOM for skjermlesere og for redusert bevegelse. -->
   <div class="steps" id="steps">
     <div class="step" data-step="1" data-age="" data-lit="1">
-      <p class="step__sr"><strong>Muskelmasse.</strong><span>Den holder seg lengst. Ved 80 år er det meste fortsatt der.</span></p></div>
+      <p class="step__sr"><strong>Muskelmasse.</strong><span>Den holder seg lengst. Muskelmasse er viktig for metabolsk helse, men hvor godt du kan bruke de musklene du har avgjøres av de andre faktorene.</span></p></div>
     <div class="step" data-step="2" data-age="" data-lit="2">
-      <p class="step__sr"><strong>Muskelstyrke.</strong><span>Kraften faller raskere enn massen. Det er ikke det samme.</span></p></div>
+      <p class="step__sr"><strong>Muskelstyrke.</strong><span>Styrken faller raskere enn massen. Å ha muskler er ikke det samme som å få brukt dem.</span></p></div>
     <div class="step" data-step="3" data-age="" data-lit="3">
-      <p class="step__sr"><strong>Eksplosiv kraft.</strong><span>Hvor raskt du klarer å bruke kraften, faller raskest av alt.</span></p></div>
+      <p class="step__sr"><strong>Eksplosiv kraft.</strong><span>Evnen til å bruke kraften din raskt — for eksempel å ta deg inn ved snubling — faller enda brattere.</span></p></div>
     <div class="step" data-step="4" data-age="" data-lit="4">
-      <p class="step__sr"><strong>Balanse.</strong><span>Den egenskapen som endrer seg mest — og den som er lettest å overse.</span></p></div>
+      <p class="step__sr"><strong>Balanse.</strong><span>Endrer seg mest gjennom livet, og er lettest å overse — den merkes sjelden før den svikter.</span></p></div>
     <div class="step" data-step="5" data-age="" data-lit="0">
-      <p class="step__sr"><strong>Nå er den din.</strong><span>Dra i linjen for å se verdiene ved en hvilken som helst alder.</span></p></div>
+      <p class="step__sr"><strong>Prøv selv.</strong><span>Dra i linjen for å se verdiene ved en hvilken som helst alder.</span></p></div>
   </div>
 </section>
 
@@ -1130,24 +1246,26 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
     <p>Balansekurven er modellert med balansekapasitet uttrykt som tid i ettbeinsstående med lukkede
        øyne, relativt til unge voksne. Andre balansetester, inkludert kraftplatemålinger, kan gi en
        annen kurve. Kurven sier altså ikke at Alphateks balansescore faller nøyaktig slik.</p>
-    <h3>Hvor tallet ditt kommer fra</h3>
-    <p>Fitness Age regnes ut ved å sammenligne testresultatene dine med målinger samlet inn fra mange
-       andre. Sammenligningen er ikke mot alle — den er mot folk som ligner deg, og den tar hensyn til
-       høyde, vekt, alder, kjønn og hvordan øvelsen ble utført.</p>
-    <p>Det er derfor tallet betyr noe. 300 watt alene sier lite. 300 watt sammenlignet med det som er
-       typisk for noen med din kroppsstørrelse og alder, sier noe.</p>
-    <p>Det er ikke en rangering. Sammenligningen gir tallet en skala; den plasserer deg ikke på en
-       liste. Siden viser deg aldri hvordan du ligger an mot andre medlemmer, og motstanderen din er
-       ditt eget forrige resultat.</p>
-    <p>Slik blir sammenligningen til et tall: ligger resultatet midt på treet for din gruppe, blir
-       Fitness Age lik alderen din. Er det bedre, trekkes det fra år. Er det svakere, legges det til
-       år — og der er det et tak: <b>et svakt resultat kan aldri legge til mer enn fem år.</b></p>
+    <!-- «Hvor tallet ditt kommer fra» sto her til 15. august. Den er flyttet
+         ut av panelet og opp i hovedløpet, som «Slik blir tallet til» i
+         kapittel 2. Grunnen: hvordan tallet blir til er ikke fotnotestoff —
+         det er svaret på det leseren lurer mest på, og bak en knapp merket
+         «Om datagrunnlaget» finner hun det aldri. Flytt den ikke tilbake. -->
     <h3>Hva grafen ikke er</h3>
     <p>Den er ikke en validering av Fitness Age-algoritmen. Den forklarer hvorfor vi måler flere
        egenskaper — ikke hvor godt vi måler dem.</p>
+    <!-- Grafen har fire kurver, testen måler tre. Uten dette avsnittet er
+         muskelmassekurven en egenskap sida viser fram og så aldri nevner
+         igjen, og leseren står igjen med at hun ble målt på noe hun ikke
+         ble målt på. -->
+    <h3>Hvorfor muskelmasse ikke måles i Fitness Age</h3>
+    <p>Uten trening reduseres muskelmassen med noen prosent per tiår fra 30-årsalderen, og raskere
+       med økende alder. Trening er derfor bra for muskelmassen, men stor muskelmasse alene er ikke
+       nok for god funksjonalitet. Derfor måler Fitness Age kraften du klarer å lage, hvor raskt du
+       får tak i den, og hvor stødig du står.</p>
     <h3>Om trening</h3>
-    <p>Trening kan påvirke alle fire egenskapene. Vi påstår ikke at trening opphever aldersrelatert
-       endring.</p>
+    <p>Trening påvirker alle egenskapene på grafen, i alle aldre. Vi påstår ikke at trening opphever
+       aldersrelatert endring — men den flytter hvor på skalaen du befinner deg.</p>
   </div>
 
   <div class="panelbox" id="tablebox">
@@ -1166,23 +1284,34 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
   </div>
 
   <div class="loft wrap">
-    <p class="loft__h rise">Kurvene viser et gjennomsnitt.<br>Ikke deg.</p>
-    <p class="loft__p rise" data-d="1">Alle fire egenskapene kan trenes — også de som faller raskest.</p>
-    <!-- Oppdragsgivers §3: resultatet skal leses som et øyeblikksbilde, ikke en
-         dom, og et svakt område som et konkret forbedringsområde. Briefen ba
-         også om at kortene skulle svare på «hva kan et svakt resultat
-         indikere» — men «indikere» er diagnosespråk, og det er holdt ute.
-         Svaret hører hjemme her, én gang, som mulighet i stedet for
-         diagnose. Det er den ærlige versjonen av samme spørsmål. -->
-    <p class="loft__p rise" data-d="2">Et svakt område er ingen dom. Det er der du har mest å hente.</p>
+    <p class="loft__h rise">Kurvene viser et gjennomsnitt for befolkningen. De sier ingenting om
+       hva som er mulig for deg.</p>
+    <!-- Nytt 15. august: toppnivået. Grafen slutter med fire fallende kurver,
+         og uten dette avsnittet er det eneste svaret på «hva kan JEG gjøre»
+         en énlinjes påstand om at ting kan trenes. Merk hva avsnittet ikke
+         gjør: det lover ikke et utfall, og det sier ikke at trening opphever
+         aldring. Det sier hvor på skalaen du starter, og at skalaen kan
+         flyttes — som er den ene tingen kurvene faktisk gir dekning for. -->
+    <p class="loft__p rise" data-d="1">Toppnivået for grafen er rundt 20–30 år. Er du ung og trener
+       riktig, får du mer å gå på gjennom livet. Begynner du å trene som voksen, løfter du deg fra
+       der du står og beholder funksjonaliteten lenger. Både styrke, eksplosivitet og balanse
+       forbedres med trening, uansett alder.</p>
+    <!-- «Skårer du lavt på ett område, er det der du har mest å hente» sto her
+         og er kuttet i forkortingsrunden. Den var svaret på oppdragsgivers §3:
+         et svakt område skal leses som forbedringsområde, ikke som dom. Skal
+         den inn igjen, hører den hjemme her og ikke i kortene — «hva kan et
+         svakt resultat indikere» er diagnosespråk og er holdt ute med vilje. -->
   </div>
 </section>
 
 <!-- ═══════════════ KAPITTEL 4 — TRE EGENSKAPER ═══════════════ -->
 <section class="k4" id="k4" data-kap="4" aria-labelledby="k4h">
+  <!-- «Tre egenskaper. Tre deler av historien.» sa hva strukturen var, ikke
+       hvorfor utvalget er som det er. Overgangen skal svare på det leseren
+       nettopp har fått grunn til å spørre om: grafen hadde fire kurver, og
+       nå kommer tre kort. -->
   <div class="k4__head wrap">
-    <h2 id="k4h" class="rise">Tre egenskaper.<br>Tre deler av historien.</h2>
-    <p class="fine rise" data-d="1">Dette er de tre Fitness Age måler.</p>
+    <h2 id="k4h" class="rise">De tre egenskapene<br>vi måler.</h2>
   </div>
 
   <div class="cards" id="cards">
@@ -1197,15 +1326,26 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
       <div class="card__in wrap">
         <p class="card__kick">Styrke</p>
         <h3 id="c1h">Hvor mye kraft klarer kroppen din å lage?</h3>
-        <p class="card__p"><span class="setn" style="--i:0">Styrke er kraften kroppen din klarer å lage.</span>
-           <span class="setn" style="--i:1">Den er med hver gang du løfter, bærer, skyver eller drar.</span>
-           <span class="setn" style="--i:2">To fulle handleposer opp en trapp er den samme kraften.</span>
-           <span class="setn" style="--i:3">Musklene kan være der uten at kraften er det.</span></p>
+        <!-- Førstelinja «Styrke er kraften kroppen din klarer å lage» sto her
+             til 15. august og gjentok overskriften rett over med andre ord.
+             De tre eksemplene er valgt aldersnøytrale — de skal virke for en
+             35-åring uten å utelate en 65-åring. Ingen av dem er «reise seg
+             fra en stol»: det bildet er definisjonen på eksplosivitet og
+             hører i kortet under, og det leses eldst av alle. -->
+        <p class="card__p"><span class="setn" style="--i:0">Styrke er med hver gang du løfter, bærer, skyver eller drar.</span>
+           <span class="setn" style="--i:1">To fulle handleposer opp en trapp.</span>
+           <span class="setn" style="--i:2">En barnevogn i bratt motbakke.</span>
+           <span class="setn" style="--i:3">Å bære noe tungt lenger enn du hadde tenkt.</span></p>
+        <!-- «Musklene kan være der uten at kraften er det, og Fitness Age måler
+             kraften direkte» sto her og er kuttet. Sammen med overgangsavsnittet
+             over kortene var det de to eneste stedene i løpeteksten som sa noe
+             om muskelmasse. Grafen har fortsatt fire kurver mens testen måler
+             tre, og forklaringen finnes nå bare i datagrunnlagspanelet. -->
+        <p class="card__tid">Uansett alder kan du forbedre styrken din gjennom trening.</p>
       </div>
 
-      <div class="card__over wrap rise">
-        <p class="card__tid">Kraft kan bygges. Blir den større, flytter tallet seg neste gang du tester.</p>
-      </div>
+      <!-- «Styrke svarer godt på trening i alle aldre» sto her. Den er tatt ut
+           fordi siste setning i brødteksten nå sier det samme ti linjer over. -->
     </article>
 
     <article class="card" data-s="3" data-ghost="2" style="--c:var(--s3);--cg:var(--s2)" aria-labelledby="c2h">
@@ -1220,8 +1360,8 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
         <h3 id="c2h">Hvor raskt får du tak i kraften?</h3>
         <p class="card__p"><span class="setn" style="--i:0">Styrke er hvor mye kraft du har.</span>
            <span class="setn" style="--i:1">Eksplosivitet er hvor fort du får tak i den.</span>
-           <span class="setn" style="--i:2">Det er forskjellen på å klare å reise seg, og å reise seg raskt.</span>
-           <span class="setn" style="--i:3">De to skiller lag tidligere enn folk tror — rundt 40 år holder styrken seg mens farten avtar.</span></p>
+           <span class="setn" style="--i:2">Forskjellen på å klare å reise seg, og å reise seg raskt.</span>
+           <span class="setn" style="--i:3">Hvor fort du kan starte en sprint, bremse og skifte retning uten å miste kontroll.</span></p>
 
         <!-- Oppdragsgiver ba om at skillet maksimal/eksplosiv styrke skulle bli
              tydelig «på en enkel og visuell måte».
@@ -1235,6 +1375,10 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
 
              Fargene er hovedgrafens: gull-06 er styrkekurven, purple-light den
              eksplosive. Ingen tallverdier på aksene — dette er et prinsipp. -->
+        <!-- Treningslinja sto under figuren, som i de andre kortene. Flyttet opp
+             hit på beskjed: den hører sammen med brødteksten, og figuren er da
+             det siste kortet viser. -->
+        <p class="card__tid">Ved å trene eksplosivitet får du raskere tak i kraften du allerede har.</p>
         <figure class="kraftfig">
           <svg viewBox="0 0 300 116" role="img" aria-labelledby="kfTit kfDesc">
             <title id="kfTit">Kraft mot tid</title>
@@ -1257,13 +1401,9 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
                   text-anchor="middle">kraft</text>
             <text class="kfAkseNavn" x="163" y="109" text-anchor="middle">tid</text>
           </svg>
-          <figcaption>Samme kurve, to avlesninger. Prinsippet, ikke måledata.</figcaption>
         </figure>
       </div>
 
-      <div class="card__over wrap rise">
-        <p class="card__tid">Fart kan trenes for seg. Da får du lettere tak i kraften du allerede har.</p>
-      </div>
     </article>
 
     <article class="card" data-s="4" data-ghost="1" style="--c:var(--s4);--cg:var(--s1)" aria-labelledby="c3h">
@@ -1276,20 +1416,25 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
       <div class="card__in wrap">
         <p class="card__kick">Balanse</p>
         <h3 id="c3h">Hvor godt holder du kroppen der du vil?</h3>
-        <p class="card__p"><span class="setn" style="--i:0">Balanse er kroppens evne til å holde seg der du vil ha den.</span>
-           <span class="setn" style="--i:1">Den jobber i bakgrunnen i nesten alt du gjør.</span>
-           <span class="setn" style="--i:2">Å stå på ett bein mens du trekker på en sokk, å snu deg raskt uten å tenke på det.</span>
-           <span class="setn" style="--i:3">Av de fire er det balanse som endrer seg mest gjennom livet.</span></p>
-      </div>
-
-      <div class="card__over wrap rise">
-        <p class="card__tid">Balanse kan trenes. Blir den bedre, står du stødigere når du strekker deg eller snur deg.</p>
+        <!-- Førstelinja gjentok overskriften og er ute, som i styrkekortet. -->
+        <p class="card__p"><span class="setn" style="--i:0">Balanse jobber i bakgrunnen, og du merker den sjelden før den svikter.</span>
+           <span class="setn" style="--i:1">Å stå på ett bein mens du drar på deg en sokk.</span>
+           <span class="setn" style="--i:2">Å snu deg raskt uten å tenke over det.</span></p>
+        <p class="card__p">God balanse gir stødigere landinger og retningsskift, og kan bidra til å
+           redusere ankel- og kneskader.</p>
+        <!-- Treningslinja er flyttet inn hit, som i eksplosivitetskortet, så de
+             tre kortene avsluttes likt. «Alle kan forbedre balanse» sto i
+             utkastet; «alle» er en sterkere påstand enn kilden dekker. -->
+        <p class="card__tid">Balanse kan forbedres betydelig med målrettet trening.</p>
       </div>
     </article>
 
   </div>
 
-  <p class="k4__bind wrap rise">Tre egenskaper. Ett tall.<br>Det er hele ideen.</p>
+  <!-- Bindeleddet mot kapittel 2 sto her («…men de kan svikte hver for seg.
+       Derfor får du både ett samlet tall og tre delresultater»). Det er flyttet
+       ned i kapittel 2 selv, der det ikke leses to ganger. Med det forsvant
+       også skillelinja .k4__bind tegnet mot neste seksjon. -->
 </section>
 
 
@@ -1297,9 +1442,24 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
 <section class="k2" id="k2" data-kap="2" aria-labelledby="k2h">
   <div class="k2__grad" aria-hidden="true"></div>
   <div class="k2__in wrap">
-    <h2 id="k2h" class="rise">Ett tall.<br>En tydelig retning.</h2>
+    <h2 id="k2h" class="rise">Ett tall du husker.</h2>
 
-    <figure class="device rise" data-d="1">
+    <!-- MÅLEENHETENE ER UTE, TRE GANGER NÅ. Først som staccato («Kilo.
+         Centimeter. Sekunder. Watt.»), så som «gis i kilo, centimeter og
+         sekunder», så som «i kilo, i centimeter og som en balansescore».
+         Siste kutt er en vurdering, ikke en glipp: å ramse opp enhetene sier
+         mest at resultatet er komplisert, og det er ikke en tanke leseren
+         nødvendigvis hadde. To ting å ta med hvis de skal inn igjen: «sekunder»
+         er feil for balanse, siden testen er 30 sekunder på hvert bein uansett
+         og scoren bygger på utslag uten enhet leseren ser. Og «Watt» er ikke
+         en enhet som finnes på resultatsida.
+         Bindeleddet fra kapittel 4 er flyttet hit og står nå først. -->
+    <p class="rise" data-d="1">Styrke, eksplosivitet og balanse henger sammen, men du kan ha ulikt
+       utgangspunkt på hver. Derfor får du både ett samlet tall og tre delresultater. Fitness
+       Age-tallet ditt gjør det enkelt å følge fremgangen, mens delresultatene brukes til å
+       planlegge treningen.</p>
+
+    <figure class="device rise" data-d="2">
       <div class="device__frame">
         <video id="resultat" playsinline muted loop preload="none"
                poster="media/resultat-poster.webp"
@@ -1321,13 +1481,29 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
       <figcaption>Eksempel på en resultatside. Tallene er ikke dine.</figcaption>
     </figure>
 
-    <p class="rise" data-d="1"><span class="setn setn--drop" style="--i:0">Kilo.</span>
-       <span class="setn setn--drop" style="--i:1">Centimeter.</span>
-       <span class="setn setn--drop" style="--i:2">Sekunder.</span>
-       <span class="setn setn--drop" style="--i:3">Watt.</span>
-       <span class="setn setn--drop" style="--i:4">Mye å holde styr på.</span></p>
-    <p class="lead rise" data-d="2">Fitness Age samler det i ett tall du husker.</p>
-    <p class="fine rise" data-d="3" style="margin-top:20px">Ett tall forteller ikke alt. Men det gjør utviklingen lettere å følge.</p>
+    <!-- Flyttet hit 15. august fra metodepanelet, der den het «Hvor tallet
+         ditt kommer fra». Den står i egen boks med vilje: rett over ligger en
+         figcaption i 12,5 px, og et brødtekstavsnitt som følger rett etter en
+         bildetekst leses som mer bildetekst. Kanten og flata er det som gjør
+         at blokka leses som et innskudd, ikke som fortsettelsen av videoen.
+         Tallgrensa («aldri mer enn fem») sto i andre avsnitt og er kuttet på
+         beskjed: taket er en funksjon som hindrer at noen får +10 år, og å
+         fortelle om det får en leser med +5 til å lure på om hun egentlig er
+         dårligere. Den hvilte på DATAGRUNNLAG_BEKREFTET i byggeporten, som nå
+         ikke lenger har en påstand å dekke her. -->
+    <div class="blitall rise" data-d="2">
+      <h3>Slik blir tallet til.</h3>
+      <p>Resultatene dine sammenlignes med målinger samlet inn fra mange andre som ligner deg.
+         Sammenligningen tar hensyn til høyde, vekt, alder, kjønn og hvordan øvelsen ble utført.</p>
+      <p>Ligger resultatet midt på treet for din gruppe, blir Fitness Age lik alderen din. Er det
+         bedre, trekkes det fra år. Er det svakere, legges det til år.</p>
+      <!-- Utkastet sa «Dine resultater er kun synlige for deg». Det motsier
+           bildeteksten i retestseksjonen, der PT-en som testet deg kjenner
+           resultatet. Formuleringen under holder på poenget — ingen rangering
+           mellom medlemmer — uten å love noe om hvem som ser hva. -->
+      <p>Resultatene dine deles ikke med andre medlemmer, og du får aldri se hvordan du ligger an
+         mot dem.</p>
+    </div>
   </div>
 </section>
 
@@ -1340,8 +1516,11 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
   <div class="glod glod--over" aria-hidden="true"><i></i><i></i></div>
   <div class="wrap">
     <div class="glass">
-      <p class="turn__l rise" data-d="0">Det mest interessante med Fitness Age er ikke den første testen.</p>
-      <p class="turn__l turn__l--mint rise" data-d="2">Det er hva som skjer på den neste.</p>
+      <!-- «Det mest interessante med Fitness Age er ikke den første testen» ba
+           leseren om å synes noe er interessant. Paret under sier hva hver av
+           de to testene faktisk gir henne, og lar henne trekke slutningen. -->
+      <p class="turn__l rise" data-d="0">Den første testen forteller hvor du står.</p>
+      <p class="turn__l turn__l--mint rise" data-d="2">Den neste forteller om det du gjør virker.</p>
     </div>
   </div>
 </section>
@@ -1354,18 +1533,42 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
   <figure class="band">
     <img src="media/resultatsamtale.webp" width="1120" height="488" loading="lazy"
          alt="En fysioterapeut viser et testresultat på en nettbrett til en mann i 60-årene. Begge smiler, og fysioterapeuten gir tommel opp." decoding="async">
-    <figcaption>Resultatet er verdt en samtale. Det neste er det også.</figcaption>
+    <figcaption>PT-en som testet deg kjenner resultatet ditt. Ta gjerne med spørsmål til neste
+      time.</figcaption>
   </figure>
   <div class="wrap">
-    <p class="core rise"><span class="setn" style="--i:0">Første test gir deg et utgangspunkt.</span>
-       <span class="setn" style="--i:1">Neste test viser hva som har skjedd.</span></p>
+    <!-- «Én test forteller hvor du står. To tester forteller hvor du er på vei»
+         sto her. Kuttet fordi vendepunktet rett over sier det samme med andre
+         ord, og forkortingsrunden gjorde de to nesten ordrette. Med den gikk
+         også .core-stilen ut av bruk. Avsnittet under begynte med «Da ser du»,
+         som pekte tilbake på den slettede linja; det står nå på egne bein. -->
+    <p class="k6__p rise" data-d="1">Ny test viser om treningen gir utslag — og på hvilket
+       område.</p>
+
+    <!-- 5/7/10 uker sto sist på flata som undertekst i nivåvelgeren og ble
+         fjernet 14. august. De er tilbake 15. august fordi teksten nå
+         BEGRUNNER dem — hvor lenge du har trent avgjør hvor lenge du bør
+         vente — og et intervall uten begrunnelse var det som gjorde dem
+         verdt å fjerne. Tallene er fortsatt oppdragsgivers og ikke
+         fagfellevurderte; de står som én tabell, RETEST, i skriptet, og
+         RETEST_GODKJENT i byggeporten er stedet avgjørelsen er skrevet ned.
+         Endres et av tallene, må RETEST, listen under og velgeren i CTA-en
+         endres sammen. -->
+    <p class="k6__p rise" data-d="2">Hvor lenge du bør vente, kommer an på hvor mye du har trent
+       fra før:</p>
 
     <ul class="ticks ticks--brand" id="ticks6">
-      <li style="--i:0"><svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><path d="M7.5 2v11M3 8l4.5 5L12 8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Du ser om treningen faktisk virker.</li>
-      <li style="--i:1"><svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><path d="M7.5 2v11M3 8l4.5 5L12 8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Du følger styrke, eksplosivitet og balanse hver for seg, ikke bare summen.</li>
+      <li style="--i:0"><svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><path d="M7.5 2v11M3 8l4.5 5L12 8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Har du trent jevnt i under 6 måneder:</b> test igjen om <b>5 uker</b>.</span></li>
+      <li style="--i:1"><svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><path d="M7.5 2v11M3 8l4.5 5L12 8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>6 til 12 måneder:</b> om <b>7 uker</b>.</span></li>
+      <li style="--i:2"><svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><path d="M7.5 2v11M3 8l4.5 5L12 8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Over 12 måneder:</b> om <b>10 uker</b>.</span></li>
       </ul>
 
-    <p class="fine rise">Kroppen trenger tid. Spør senteret ditt om når det passer å teste igjen.</p>
+    <!-- «Jo mer trent du er, jo lenger tid tar det før endringen er stor nok
+         til å måles» sto her og er kuttet: sammenhengen sier det implisitt.
+         Merk at listen over dermed er det eneste som begrunner 5/7/10 — se
+         RETEST-kommentaren over. Setningen «Kroppen trenger tid på å endre seg,
+         men ikke så lang tid som mange tror» er kuttet samme sted; innledningen
+         til listen er beholdt fordi listen ellers står uten opptakt. -->
   </div>
 </section>
 
@@ -1374,11 +1577,15 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
 
   <div class="end__screen end__1">
     <div class="wrap">
-      <h2 class="rise">Blir du bedre,<br>blir du yngre.</h2>
+      <!-- «Blir du bedre, blir du yngre» sa at leseren blir yngre. Hun blir
+           ikke det; tallet gjør. Overskriften under sier hva som faktisk
+           skjer, og den forklarer samtidig hvorfor et FALLENDE tall er en
+           god nyhet — som ellers er det mest kontraintuitive på hele sida. -->
+      <h2 class="rise">Går resultatet opp,<br>går tallet ned.</h2>
       <figure class="yngre" id="yngre">
         <p class="yngre__tall"><b id="yngreTall">50</b><span>år</span></p>
         <div class="yngre__tester" id="yngreTester" aria-hidden="true"><i></i><i></i><i></i></div>
-        <figcaption><span class="merke">Eksempel</span>Bedre resultat gir yngre Fitness Age.</figcaption>
+        <figcaption><span class="merke">Eksempel</span>Bedre resultat gir lavere Fitness Age.</figcaption>
       </figure>
     </div>
   </div>
@@ -1398,33 +1605,51 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
 
   <div class="cta wrap">
     
-    <h3 class="rise">Rekorden din står til du slår den.</h3>
+    <h3 class="rise">Sett av tid til neste test nå.</h3>
+    <p class="cta__lede rise" data-d="1">Det tar ti sekunder, og så slipper du å huske på det.</p>
 
-    <div class="nivaa rise" data-d="1">
-      <p class="nivaa__sp" id="nivaaSp">Hvor erfaren er du med trening?</p>
+    <div class="nivaa rise" data-d="2">
+      <!-- Spørsmålet het «Hvor erfaren er du med trening?» og etikettene
+           Nybegynner / Viderekommen / Proff. Det ba leseren om å rangere seg
+           selv, og «proff» er et ord ingen på et treningssenter setter på seg
+           selv frivillig. Varighet er et faktaspørsmål med samme svar.
+           data-nivaa er BEVISST uendret: nøklene er koblingen til RETEST-
+           tabellen i skriptet, til RETEST_GODKJENT i byggeporten og til
+           hendelsen reminder_downloaded. Etiketten er byttet, ikke nøkkelen. -->
+      <p class="nivaa__sp" id="nivaaSp">Hvor lenge har du trent jevnt?</p>
       <div class="nivaa__valg" role="group" aria-labelledby="nivaaSp">
-        <!-- Ukene sto her som undertekst. De er fjernet 14. august på beskjed,
-             og det har en bivirkning verdt å vite: 5/7/10 var det ENESTE stedet
-             RETEST-tallene sto synlig på flata, og de er ikke fagfellevurdert
-             (RETEST_GODKJENT=False i byggeporten). Sida påstår dem ikke lenger.
-             data-uker driver fortsatt datoen i kalenderfila, og den datoen står
-             i klartekst i bekreftelsen under knappen — så valget får fortsatt
-             en synlig konsekvens, bare etter at brukeren har tatt det. -->
         <button type="button" data-nivaa="nybegynner" data-uker="5" aria-pressed="true">
-          <b>Nybegynner</b></button>
+          <b>Under 6 måneder</b></button>
         <button type="button" data-nivaa="viderekommen" data-uker="7" aria-pressed="false">
-          <b>Viderekommen</b></button>
+          <b>6–12 måneder</b></button>
         <button type="button" data-nivaa="proff" data-uker="10" aria-pressed="false">
-          <b>Proff</b></button>
+          <b>Over 12 måneder</b></button>
       </div>
+      <!-- Intervallet vises FØR knappen trykkes, så ingen dato kommer
+           overraskende. Tre faste setninger i HTML som CSS veksler mellom,
+           ikke én tekst satt fra JS — språkbytteren samler tekstnodene ved
+           oppstart og skriver dem tilbake fra den norske kilden, så en
+           JS-satt streng ville blitt overskrevet ved første språkbytte.
+           Samme grep som pauseknappen på videoen i kapittel 2. -->
+      <!-- Pila er CSS (::before), ikke en tekstnode. Et «→» i markupen ville
+           blitt samlet opp av språkbytteren og rapportert som en streng uten
+           oversettelse ved hver debug-kjøring. Den er pynt, ikke innhold. -->
+      <p class="nivaa__uker" id="nivaaUker" data-uker="5" aria-live="polite"><span
+        data-u="5">Vi anbefaler ny test om <b>5 uker</b>.</span><span
+        data-u="7">Vi anbefaler ny test om <b>7 uker</b>.</span><span
+        data-u="10">Vi anbefaler ny test om <b>10 uker</b>.</span></p>
     </div>
 
+    <!-- Når bookinglenka er programmert: to knapper, «Book ny test» som
+         primær og denne som sekundær, og siste setning i finskriften under
+         kortes til «Påminnelsen lages på telefonen din og sendes ikke til
+         oss.» Til da står det ingen knapp uten noe bak den — §0. -->
     <button type="button" class="btn" id="btnIcs">
-      Sett en påminnelse om ny test
+      Legg påminnelse i kalenderen
       <span class="btn__plus" aria-hidden="true">+</span>
     </button>
-    <p class="fine">Legger et varsel i kalenderen din. Kalenderfila lages på telefonen
-       din og sendes ikke til oss.</p>
+    <p class="fine">Påminnelsen lages på telefonen din og sendes ikke til oss. Selve timen avtaler
+       du med PT-en din på senteret.</p>
     <p class="ok" id="icsOk" role="status" aria-live="polite"></p>
 
     <button type="button" class="lnk" id="btnBack">
@@ -1434,6 +1659,71 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
       Tilbake til resultatet ditt
     </button>
   </div>
+
+  <!-- ═══════════════ SPØRSMÅL OG SVAR ═══════════════
+       Lagt til 18. august på oppdragsgivers beskjed. Teksten er hans,
+       ikke skrevet her: utkastet ble sendt til gjennomsyn og kom tilbake
+       omskrevet. Fire skrivefeil og én ødelagt setning er rettet, resten
+       står ordrett.
+
+       Ligger ETTER kalenderknappen med vilje. CTA-en skal ha momentet fra
+       kapittel 7 udelt; en FAQ mellom argumentet og handlingen ville tatt
+       det. Her er den en oppslagsdel som koster ingenting for den som
+       ikke vil ha den.
+
+       Fire spørsmål er utelatt og hvorfor:
+         «Når bør jeg teste igjen»       kapittel 6 svarer, med begrunnelse
+         «Hvor mye må jeg trene»         krever et tall ingen har belagt
+         «Hva slags tester er det»       protokollen er ikke dokumentert i fila
+         «Hvem ser resultatet mitt»      «Slik blir tallet til» svarer alt
+
+       Spørsmål 4 overlapper med «Hvorfor muskelmasse ikke måles i Fitness
+       Age» i metodepanelet. Dubletten er akseptert fordi panelet er lukket
+       og de færreste åpner det. Endres den ene, se på den andre. -->
+  <section class="faq wrap" aria-labelledby="faqh">
+    <h2 id="faqh" class="rise">Spørsmål og svar.</h2>
+
+    <div class="faq__liste rise" data-d="1">
+      <details class="faq__q">
+        <summary>Er Fitness Age det samme som biologisk alder?</summary>
+        <p>Nei. Fitness Age bygger på tre fysiske tester og beskriver hvordan du gjorde det på
+           dem. Det er et funksjonelt mål, ikke en vurdering av kroppen din for øvrig.</p>
+      </details>
+
+      <details class="faq__q">
+        <summary>Tallet mitt er høyere enn alderen min. Hva betyr det?</summary>
+        <p>Resultatet ditt lå under midten i referansedataene du sammenlignes med — justert for
+           alder, høyde, vekt og kjønn. Dette er ditt målepunkt akkurat i dag. De tre
+           delresultatene viser hvilken av egenskapene som trekker mest ned, og det er der du har
+           mest å hente.</p>
+      </details>
+
+      <details class="faq__q">
+        <summary>Hvor nøyaktig er tallet?</summary>
+        <p>Tallet bygger på din prestasjon på de tre testene akkurat nå. Tallet er laget for å gi
+           deg et enkelt bilde av din fysiske form, og for å følges over tid slik at du ser
+           forbedring.</p>
+      </details>
+
+      <details class="faq__q">
+        <summary>Hvorfor akkurat styrke, eksplosivitet og balanse?</summary>
+        <p>Fordi de sier hver sin ting om hvordan kroppen fungerer. Styrke er hvor mye kraft du
+           klarer å lage, eksplosivitet er hvor raskt du får tak i den, og balanse er hvor stødig
+           du holder deg. Dette er viktige indikatorer for generell funksjonalitet.</p>
+      </details>
+
+      <details class="faq__q">
+        <summary>Må jeg trene noe spesielt for å flytte tallet?</summary>
+        <p>Du kan velge å trene målrettet mot én eller flere egenskaper, eller trene for generell
+           forbedring. Snakk med PT-en din om hva som er riktig for deg.</p>
+      </details>
+
+      <details class="faq__q">
+        <summary>Hvordan bestiller jeg ny test?</summary>
+        <p>Ta kontakt med PT-en eller senteret ditt for å avtale ny test.</p>
+      </details>
+    </div>
+  </section>
 
   <footer class="foot wrap">
     <span class="foot__logo" role="img" aria-label="Alphatek"><svg viewBox="388 392 1130 300" aria-hidden="true" focusable="false"><rect x="494.44" y="401.24" width="46.02" height="46.03"/><rect x="448.42" y="447.27" width="46.03" height="92.05"/><rect x="540.47" y="447.27" width="46.03" height="92.05"/><polygon points="586.49 539.32 586.49 585.35 448.42 585.35 448.42 539.32 402.39 539.32 402.39 677.39 448.42 677.39 448.42 631.37 586.49 631.37 586.49 677.39 632.52 677.39 632.52 539.32 586.49 539.32"/><path d="M722.61,637.6l-13.6,40h-20.2l49-133.39h20.4L807.4,677.6H786.6l-13.8-40Zm25.2-72.79-19.6,56.79h39.2Z"/><path d="M841.86,678.26h-18.4V544.88h18.4Z"/><path d="M885.06,580.21v10.6c9-8.8,17.59-12.6,29.39-12.6,25.8,0,42.8,20.39,42.8,51.79,0,30.6-16,50.2-41.2,50.2-13,0-23.59-4.6-31-13.6v41.59h-18.4v-128Zm-1,48.39c0,23.4,9.59,36.2,27.39,36.2,17.4,0,27.2-12.8,27.2-35.6s-9.8-35.59-27.2-35.59S884.06,606.4,884.06,628.6Z"/><path d="M992.78,589.81c9.4-8.2,17.19-11.4,28.79-11.4,11.8,0,21.4,4,27.2,11.2,4.6,5.6,6.4,12.39,6.4,23.39v64.6h-18.4V616c0-8.2-1-12.4-4-15.6-3.2-3.59-8.4-5.59-14.8-5.59-16,0-25.19,9.59-25.19,25.79v57h-18.4V544.21h18.4Z"/><path d="M1079.3,613c.8-11.4,3-18.19,7.8-23.59,6.19-7,17.79-11,31.39-11,24,0,37.6,11.4,37.6,31.39v45.4c0,7.6,1,9.2,5.2,9.2a12.09,12.09,0,0,0,4.8-1v14.2a52.74,52.74,0,0,1-12,1.4c-8.8,0-12.8-3.8-14.4-13-9.8,9.8-20.4,14.2-33.4,14.2-18.79,0-31.59-11.6-31.59-28.6,0-15.6,9.6-25.2,29.19-29.2l21.4-4.2c11.6-2.2,14-4,14-10,0-9.4-8.2-15.19-21.2-15.19-9.4,0-16.8,3-19.4,8.19-1.4,2.6-1.8,4.8-2.2,11.8Zm60.39,15a77.42,77.42,0,0,1-11.4,3.6l-18.8,4.4c-11.2,2.6-16.2,7.2-16.2,14.8,0,8.8,7.2,14.8,18,14.8,15.6,0,28.4-11.4,28.4-25.2Z"/><path d="M1222.08,595.6h-17.4v60.6c0,5.6,2.6,8.8,7.2,8.8,2.6,0,5.2-.6,10.2-2.6v15c-8,1.8-11,2.2-15.4,2.2-13.8,0-20.4-7.4-20.4-23.4V595.6h-13V581h13v-30.6h18.4V581h17.4Z"/><path d="M1250.87,633.8c1.4,19.8,11.4,31,28,31,11.4,0,19-5.4,23.4-16.8h17.6c-4.6,20.2-20,32.2-41.4,32.2-27.2,0-46-20.8-46-51s18.39-50.79,45.39-50.79c19.2,0,33.2,10.2,39.6,28.79,2.4,7.2,3.6,15,3.8,26.6Zm51.2-13.4c-.8-17.6-9.6-27.39-24.2-27.39-15,0-25.8,11.19-26.8,27.39Z"/><path d="M1425.72,677.6h-22.4L1369.93,627l-13.8,12.2v38.4h-18.4V544.21h18.4V617.4L1397.52,581h24.4l-39,34.39Z"/></svg></span>
@@ -1453,10 +1743,18 @@ html[lang="nb"] [data-bare="en"]{display:none !important}
       <button type="button" id="footMethod">Om datagrunnlaget</button>
       
     </p>
-  </footer>
-  <div class="wrap"><p class="utkast" role="note">Utkast til gjennomgang. Tall og
-     beskrivelser i denne versjonen er ikke endelig faglig godkjent.</p></div>
 
+    <!-- Ansvarsfraskrivelsen. Den står i bunnen og ikke ved tallet, med vilje:
+         plassert høyere oppe ville den gjort et treningsmål til noe som ser
+         medisinsk ut, som er nettopp det den sier at det ikke er.
+         Merk at denne teksten har lov til å nevne sykdom og skade der resten
+         av sida ikke har det. Forskjellen er retningen: sida lover ikke et
+         helseutfall, den henviser til lege for det den ikke kan vurdere. -->
+    <p class="ansvar">Fitness Age er et treningsmål, ikke en helsevurdering, og stiller ingen
+       diagnose. Normalverdiene er hentet fra friske voksne, og individuelle avvik forekommer.
+       Har du en kjent sykdom eller skade, eller kjenner symptomer når du anstrenger deg, snakk
+       med lege før du øker belastningen. Ellers: snakk med PT-en din.</p>
+  </footer>
 
 
 </section>
@@ -1591,6 +1889,36 @@ function sporEn(navn, felt, nokkel){
    grafen, kortene, tabellen og aria-etikettene er satt.            */
 
 var ORDBOK = {
+ /* ── Spørsmål og svar, 18. august ────────────────────────────────
+    «eksplosivitet» er «power» her, som ellers på sida — se kortet i
+    kapittel 4. «senteret ditt» er «your gym», samme som i kapittel 6. */
+ "Spørsmål og svar.":
+   "Questions and answers.",
+ "Er Fitness Age det samme som biologisk alder?":
+   "Is Fitness Age the same as biological age?",
+ "Nei. Fitness Age bygger på tre fysiske tester og beskriver hvordan du gjorde det på dem. Det er et funksjonelt mål, ikke en vurdering av kroppen din for øvrig.":
+   "No. Fitness Age is based on three physical tests and describes how you did on them. It is a measure of function, not an assessment of your body in any wider sense.",
+ "Tallet mitt er høyere enn alderen min. Hva betyr det?":
+   "My number is higher than my age. What does that mean?",
+ "Resultatet ditt lå under midten i referansedataene du sammenlignes med — justert for alder, høyde, vekt og kjønn. Dette er ditt målepunkt akkurat i dag. De tre delresultatene viser hvilken av egenskapene som trekker mest ned, og det er der du har mest å hente.":
+   "Your result came in below the middle of the reference data you are compared against — adjusted for age, height, weight and sex. This is your measurement as of today. The three sub-results show which of the qualities pulls the number down the most, and that is where you have the most to gain.",
+ "Hvor nøyaktig er tallet?":
+   "How accurate is the number?",
+ "Tallet bygger på din prestasjon på de tre testene akkurat nå. Tallet er laget for å gi deg et enkelt bilde av din fysiske form, og for å følges over tid slik at du ser forbedring.":
+   "The number is based on how you performed on the three tests right now. It is meant to give you a simple picture of your physical condition, and to be followed over time so that you can see improvement.",
+ "Hvorfor akkurat styrke, eksplosivitet og balanse?":
+   "Why strength, power and balance in particular?",
+ "Fordi de sier hver sin ting om hvordan kroppen fungerer. Styrke er hvor mye kraft du klarer å lage, eksplosivitet er hvor raskt du får tak i den, og balanse er hvor stødig du holder deg. Dette er viktige indikatorer for generell funksjonalitet.":
+   "Because each of them says something different about how the body works. Strength is how much force you can produce, power is how quickly you can reach it, and balance is how steadily you hold yourself. These are important indicators of general function.",
+ "Må jeg trene noe spesielt for å flytte tallet?":
+   "Do I have to train anything in particular to move the number?",
+ "Du kan velge å trene målrettet mot én eller flere egenskaper, eller trene for generell forbedring. Snakk med PT-en din om hva som er riktig for deg.":
+   "You can choose to train specifically for one or more of the qualities, or train for general improvement. Talk to your PT about what is right for you.",
+ "Hvordan bestiller jeg ny test?":
+   "How do I book a new test?",
+ "Ta kontakt med PT-en eller senteret ditt for å avtale ny test.":
+   "Get in touch with your PT or your gym to arrange a new test.",
+
  "Hvor mye kraft klarer kroppen din å lage?":
    "How much force can your body produce?",
  "Styrke er kraften kroppen din klarer å lage.":
@@ -1659,8 +1987,8 @@ var ORDBOK = {
    "that no specialist has approved. The steps sit as one list,",
  "Bedre resultat gir yngre Fitness Age.":
    "A better result gives you a younger Fitness Age.",
- "En kvinne balanserer på ett bein på kraftplata. Skjermen ved siden av viser balansetiden.":
-   "A woman balancing on one leg on the force plate. The screen beside her shows her balance time.",
+ "En kvinne balanserer på ett bein på kraftplata. Skjermen ved siden av viser hvor stødig hun står.":
+   "A woman balancing on one leg on the force plate. The screen beside her shows how steady she is.",
  "En kvinne drar i et håndtak festet til kraftplata. Skjermen bak henne viser 123 kilo.":
    "A woman pulling a handle attached to the force plate. The screen behind her shows 123 kilos.",
  "En kvinne i lufta over en lysende grønn ring på kraftplata. Skjermen viser hopphøyden.":
@@ -2030,7 +2358,11 @@ var SPRAK = "nb";
    tall, prosentverdier satt av JS, produktnavn, kodenavn, og teksten
    som bare finnes i den norske versjonen. */
 var LIKE_I_BEGGE = [/^[\d\s%*.,–—+-]+$/, /^(NO|EN|Alphatek|Fitness Age|Progress|feels|good\.|Progress feels good\.)$/,
-  /^(RETEST|TRINN|window\.dataLayer|\?debug=1|rate of force development)$/,
+  /^(RETEST|TRINN|window\.dataLayer|rate of force development)$/,
+  /* Kodenavn og filstier i prototypenotatet. De er identiske i begge språk,
+     og uten dette drukner den ekte manglelista i dem. Regelen dekker
+     ?debug=1, ?lang=en&debug=1, DATAGRUNNLAG_BEKREFTET, media/del.jpg. */
+  /^(\?[a-z0-9=&;]+|[A-Z][A-Z0-9_]{3,}|[a-z-]+\/[a-z-]+\.[a-z]{2,4})$/,
   /^(Norsk teknologi|Alphatek er et norsk selskap\. Fitness Age er utviklet i Norge\.|Språk \/ Language)$/];
 
 function t(s){
@@ -2191,12 +2523,15 @@ let age = 60, step = 0, iso = 0, drawn = new Set(), glideRAF = 0;
 
 const AMBIENT = {0:"#C5C5C7",1:"#C5C5C7",2:"#B77B22",3:"#E4CCFF",4:"#4C8FF1",5:"#85FFB6"};
 
+/* Samme tekst som i .step__sr over. Står to steder fordi den rolige
+   versjonen leser stegene i DOM, mens den vanlige tegner bildetekstbåndet
+   herfra — endres den ene, må den andre følge med. */
 const CAPS = {
-  1:["Muskelmasse.","Den holder seg lengst. Ved 80 år er det meste fortsatt der."],
-  2:["Muskelstyrke.","Kraften faller raskere enn massen. Det er ikke det samme."],
-  3:["Eksplosiv kraft.","Hvor raskt du klarer å bruke kraften, faller raskest av alt."],
-  4:["Balanse.","Den egenskapen som endrer seg mest — og den som er lettest å overse."],
-  5:["Nå er den din.","Dra i linjen for å se verdiene ved en hvilken som helst alder."]
+  1:["Muskelmasse.","Den holder seg lengst. Muskelmasse er viktig for metabolsk helse, men hvor godt du kan bruke de musklene du har avgjøres av de andre faktorene."],
+  2:["Muskelstyrke.","Styrken faller raskere enn massen. Å ha muskler er ikke det samme som å få brukt dem."],
+  3:["Eksplosiv kraft.","Evnen til å bruke kraften din raskt — for eksempel å ta deg inn ved snubling — faller enda brattere."],
+  4:["Balanse.","Endrer seg mest gjennom livet, og er lettest å overse — den merkes sjelden før den svikter."],
+  5:["Prøv selv.","Dra i linjen for å se verdiene ved en hvilken som helst alder."]
 };
 
 /* prikkerad */
@@ -2752,8 +3087,23 @@ document.querySelectorAll(".card, .ticks").forEach(el=>inIO.observe(el));
    seg lite per uke. Måleusikkerheten er den samme for begge. Fem uker for
    en nybegynner er derfor et helt annet forhold mellom signal og støy enn
    fem uker for en proff — og §11.5s advarsel treffer nå bare det nivået
-   som faktisk trenger lengst tid, som er det nivået som får tolv.
-   Tallene er ikke fagfellevurdert. Dette er det ene stedet de står. */
+   som faktisk trenger lengst tid, som er det nivået som får ti.
+   Tallene er ikke fagfellevurdert.
+
+   DE STÅR TRE STEDER, og det er verdt å vite før noen endrer ett av dem:
+     1. her, i RETEST — den styrer datoen i kalenderfila
+     2. i punktlista i kapittel 6b, som klartekst
+     3. i data-uker på de tre knappene i velgeren, som styrer hvilken av de
+        tre setningene «Vi anbefaler ny test om N uker» som vises
+   Punkt 2 og 3 er tekst, ikke kode, nettopp fordi språkbytteren skriver
+   tekstnoder tilbake fra den norske kilden. Sperren mot at de sklir fra
+   hverandre er en konsollsjekk med ?debug=1, satt opp der knappene bindes.
+
+   Etikettene på knappene er varigheter fra 15. august — «Under 6 måneder»
+   og så videre — men NØKLENE er fortsatt nybegynner/viderekommen/proff.
+   Det er med vilje: nøkkelen er koblingen til denne tabellen, til
+   RETEST_GODKJENT i byggeporten og til hendelsen reminder_downloaded.
+   Byttes nøkkelen, må alle fire byttes samtidig. */
 const RETEST = {nybegynner:5, viderekommen:7, proff:10};
 let nivaa = "nybegynner";        /* forvalgt; se begrunnelsen i Vedlegg C */
 function retestUker(){ return RETEST[nivaa] || 5; }
@@ -2793,14 +3143,28 @@ function lagIcs(dato){
 
 (function(){
   const knapper = [...document.querySelectorAll(".nivaa__valg button")];
+  const uker = $("nivaaUker");
   knapper.forEach(b=>{
     b.addEventListener("click", ()=>{
       nivaa = b.dataset.nivaa;
       knapper.forEach(x=> x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+      /* Bare attributtet skrives — de tre setningene står i HTML og veksles
+         av CSS. Skrev vi teksten herfra, ville språkbytteren overskrevet
+         den med den norske kilden ved første bytte. */
+      if(uker) uker.dataset.uker = b.dataset.uker;
       // en bekreftelse som gjelder forrige valg skal ikke bli stående
       const ok = $("icsOk");
       if(ok && ok.classList.contains("on")){ ok.classList.remove("on"); $("btnIcs").removeAttribute("data-done"); }
     });
+  });
+  /* Sperre mot at de to stedene sklir fra hverandre: tallene i RETEST og
+     tallene i markupen er samme avgjørelse skrevet to steder, og det er
+     bare i konsollen den forskjellen kan sees før noen laster ned feil
+     dato. Kjører bare med ?debug=1. */
+  if(DEBUG) knapper.forEach(b=>{
+    if(+b.dataset.uker !== RETEST[b.dataset.nivaa])
+      console.warn("[retest] velgeren sier " + b.dataset.uker + " uker for «" +
+        b.dataset.nivaa + "», RETEST-tabellen sier " + RETEST[b.dataset.nivaa]);
   });
 })();
 
